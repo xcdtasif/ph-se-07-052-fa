@@ -23,7 +23,7 @@ import { ApiError } from "@/components/shared/api-error"
 import { SkeletonText } from "@/components/shared/skeleton-text"
 import type { ApiFailure } from "@/lib/api"
 import { authFetch } from "@/lib/auth-fetch"
-import { applicationsHref, type DashboardRole } from "@/lib/dashboard"
+import { applicationsHref, reportsHref, type DashboardRole } from "@/lib/dashboard"
 import { formatBdt } from "@/lib/format"
 import type { AdminStats, User } from "@/lib/types"
 
@@ -58,6 +58,32 @@ const SECTIONS: Record<DashboardRole, StatSection<string>[]> = {
           icon: ListChecks,
           note: "On the shortlist, one step from a hire",
           href: applicationsHref("SHORTLISTED"),
+        },
+      ],
+    },
+    {
+      title: "Outage reports",
+      stats: [
+        {
+          key: "pending",
+          label: "Pending",
+          icon: CircleDot,
+          note: "Waiting for the Zone Manager",
+          href: reportsHref("PENDING"),
+        },
+        {
+          key: "linked",
+          label: "Confirmed",
+          icon: Zap,
+          note: "Part of a confirmed outage",
+          href: reportsHref("LINKED"),
+        },
+        {
+          key: "dismissed",
+          label: "Dismissed",
+          icon: X,
+          note: "Not an outage, with the reason",
+          href: reportsHref("DISMISSED"),
         },
       ],
     },
@@ -169,18 +195,25 @@ const SECTIONS: Record<DashboardRole, StatSection<string>[]> = {
   ],
 }
 
+// Reports need a connection, so a customer without one sees only their applications
+const sectionsOf = (user: User, role: DashboardRole) =>
+  role === "CUSTOMER" && !user.customer
+    ? SECTIONS.CUSTOMER.filter(({ title }) => title !== "Outage reports")
+    : SECTIONS[role]
+
 type Loaded = { values: Record<string, ReactNode> } | { failure: ApiFailure }
 
 // Every figure of the role's sections as a skeleton line
-export function RoleOverviewSkeleton({ role }: { role: DashboardRole }) {
+export function RoleOverviewSkeleton({ user, role }: { user: User; role: DashboardRole }) {
+  const sections = sectionsOf(user, role)
   const figure = <SkeletonText className="w-24" />
   const values = Object.fromEntries(
-    SECTIONS[role].flatMap(({ stats }) => stats.map(({ key }) => [key, figure])),
+    sections.flatMap(({ stats }) => stats.map(({ key }) => [key, figure])),
   )
 
   return (
     <div aria-hidden="true">
-      <StatSections sections={SECTIONS[role]} values={values} />
+      <StatSections sections={sections} values={values} />
     </div>
   )
 }
@@ -259,6 +292,11 @@ const loadValues = (user: User, role: DashboardRole): Promise<Loaded> => {
         unpaid: "/applications/me?status=PAYMENT_PENDING",
         submitted: "/applications/me?status=SUBMITTED",
         shortlisted: "/applications/me?status=SHORTLISTED",
+        ...(user.customer && {
+          pending: "/outage-reports/me?status=PENDING",
+          linked: "/outage-reports/me?status=LINKED",
+          dismissed: "/outage-reports/me?status=DISMISSED",
+        }),
       })
   }
 }
@@ -271,5 +309,5 @@ export async function RoleOverview({ user, role }: { user: User; role: Dashboard
     return <ApiError error={loaded.failure} />
   }
 
-  return <StatSections sections={SECTIONS[role]} values={loaded.values} />
+  return <StatSections sections={sectionsOf(user, role)} values={loaded.values} />
 }

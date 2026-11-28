@@ -31,7 +31,7 @@ async function RoleDashboard() {
   return (
     <div className="flex flex-col gap-10">
       {sections.length > 0 && <SectionCards sections={sections} />}
-      <Suspense fallback={<RoleOverviewSkeleton role={role} />}>
+      <Suspense fallback={<RoleOverviewSkeleton user={me.data} role={role} />}>
         <RoleOverview user={me.data} role={role} />
       </Suspense>
     </div>

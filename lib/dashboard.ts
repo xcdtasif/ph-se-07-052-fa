@@ -1,6 +1,12 @@
-import { CreditCard, FileText, type LucideIcon } from "lucide-react"
+import { CreditCard, FileText, TriangleAlert, type LucideIcon } from "lucide-react"
 
-import type { ApplicationStatus, EmployeeRole, PaymentStatus, User } from "./types"
+import type {
+  ApplicationStatus,
+  EmployeeRole,
+  OutageReportStatus,
+  PaymentStatus,
+  User,
+} from "./types"
 
 export type DashboardSection = {
   href: string
@@ -22,6 +28,7 @@ jobs, so applications and payments are the customer's
 */
 export const DASHBOARD_SECTIONS: Record<DashboardRole, DashboardSection[]> = {
   CUSTOMER: [
+    { href: "/dashboard/reports", label: "Outage reports", icon: TriangleAlert },
     { href: "/dashboard/applications", label: "Applications", icon: FileText },
     { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
   ],
@@ -49,6 +56,9 @@ const listHref = (path: string, status?: string, page = 1) => {
 
 export const applicationsHref = (status?: ApplicationStatus, page?: number) =>
   listHref("/dashboard/applications", status, page)
+
+export const reportsHref = (status?: OutageReportStatus, page?: number) =>
+  listHref("/dashboard/reports", status, page)
 
 export const paymentsHref = (status?: PaymentStatus, page?: number) =>
   listHref("/dashboard/payments", status, page)
