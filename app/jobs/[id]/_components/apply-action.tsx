@@ -1,13 +1,12 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import type { ReactNode } from "react"
 
-import { applicationStatusLabel } from "@/components/shared/application-status-badge"
+import { PayApplicationButton } from "@/components/shared/pay-application-button"
 import { buttonVariants } from "@/components/ui/button"
+import { applicationStatusHref } from "@/lib/applications"
 import { authFetch, getCurrentUser } from "@/lib/auth-fetch"
 import type { Application, JobPosting } from "@/lib/types"
-
-import { ApplyDialog } from "./apply-dialog"
-import { PayButton } from "./pay-button"
 
 const smallButton = (variant: "default" | "outline" = "default") =>
   buttonVariants({ variant, size: "sm", className: "text-sm" })
@@ -17,9 +16,24 @@ const Note = ({ children }: { children: ReactNode }) => (
   <p className="text-muted-foreground flex min-h-7 items-center text-center text-sm">{children}</p>
 )
 
+const applyLink = (posting: JobPosting) => (
+  <Link href={`/jobs/${posting.id}/apply`} className={smallButton()}>
+    Apply
+  </Link>
+)
+
+// The application's status as a sentence, in place of a one-row table
+const STATUS_SENTENCES: Record<Application["status"], string> = {
+  PAYMENT_PENDING: "Your application is waiting for the fee.",
+  SUBMITTED: "Your application is submitted.",
+  SHORTLISTED: "Your application is shortlisted.",
+  HIRED: "You're hired.",
+  REJECTED: "Your application wasn't selected.",
+}
+
 /*
-The user's application: its status as one more row of the details above, then, below a second
-line, their CV and, while it's unpaid, the fee
+The user's application: its status, and that the posting closed if the fee came too late, then,
+below a dashed line, its status page and, while it's unpaid, the fee
 */
 function YourApplication({
   application,
@@ -32,26 +46,24 @@ function YourApplication({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 text-sm">
-        <dt className="text-muted-foreground">Your application</dt>
-        <dd className="truncate text-right">{applicationStatusLabel(application.status)}</dd>
-      </dl>
-      {/* As the line above it: 1.5rem above, 1rem below */}
-      <div className="divider-dashed mt-2 flex flex-col items-center gap-4 pt-4">
-        {unpaid && posting.status === "CLOSED" && (
-          <Note>The posting closed before the fee was paid</Note>
-        )}
-        <div className="flex gap-2">
-          <a
-            href={application.cvUrl}
-            target="_blank"
-            rel="noreferrer"
+      <p className="text-muted-foreground text-center text-sm text-pretty">
+        {STATUS_SENTENCES[application.status]}
+        {unpaid && posting.status === "CLOSED" && " The posting closed before it was paid."}
+      </p>
+      {/* Under its own dashed line: 1rem above (the gap) and below */}
+      <div className="divider-dashed flex justify-center pt-4">
+        <div className="flex gap-3">
+          <Link
+            href={applicationStatusHref(application.statusToken)}
             className={smallButton("outline")}
           >
-            View CV
-          </a>
+            View application
+          </Link>
           {unpaid && posting.status === "OPEN" && (
-            <PayButton applicationId={application.id} fee={posting.applicationFee} />
+            <PayApplicationButton
+              statusToken={application.statusToken}
+              fee={posting.applicationFee}
+            />
           )}
         </div>
       </div>
@@ -60,32 +72,24 @@ function YourApplication({
 }
 
 /*
-What the visitor can do on this posting: log in, apply, pay, or follow their application. Reads
-the session cookie, so it sits inside <Suspense>
+What the visitor can do on this posting: apply (logged in or not), pay, or follow their
+application. Employees can't apply, so they go to their dashboard. Reads the session cookie, so
+it sits inside <Suspense>
 */
 export async function ApplyAction({ posting }: { posting: JobPosting }) {
   const me = await getCurrentUser()
 
   if (!me.success) {
-    // Logged out (or the session ended): log in, then come back to this page
+    // Logged out (or the session ended): anyone can apply after confirming their email
     if (me.statusCode === 401) {
-      return posting.status === "OPEN" ? (
-        <Link
-          href={`/login?redirectTo=${encodeURIComponent(`/jobs/${posting.id}`)}`}
-          className={smallButton()}
-        >
-          Log in to apply
-        </Link>
-      ) : (
-        <Note>Applications are closed</Note>
-      )
+      return posting.status === "OPEN" ? applyLink(posting) : <Note>Applications are closed</Note>
     }
 
     return <Note>{me.message}</Note>
   }
 
   if (me.data.employee) {
-    return <Note>Employees can&apos;t apply for jobs</Note>
+    redirect("/dashboard")
   }
 
   const result = await authFetch<Application[]>(
@@ -102,11 +106,5 @@ export async function ApplyAction({ posting }: { posting: JobPosting }) {
     return <YourApplication application={application} posting={posting} />
   }
 
-  if (posting.status === "CLOSED") {
-    return <Note>Applications are closed</Note>
-  }
-
-  return (
-    <ApplyDialog jobPostingId={posting.id} title={posting.title} fee={posting.applicationFee} />
-  )
+  return posting.status === "CLOSED" ? <Note>Applications are closed</Note> : applyLink(posting)
 }

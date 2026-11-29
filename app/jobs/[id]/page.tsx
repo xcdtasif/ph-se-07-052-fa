@@ -4,23 +4,32 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
+import { DetailList } from "@/components/shared/detail-list"
 import { JobStatusBadge } from "@/components/shared/job-status-badge"
+import { Loader } from "@/components/shared/loader"
 import { PageHeader } from "@/components/shared/page-header"
-import { SkeletonText } from "@/components/shared/skeleton-text"
 import { Card, CardContent } from "@/components/ui/card"
-import { formatDate, formatBdt } from "@/lib/format"
-import { getJobPosting, ROLE_LABELS } from "@/lib/jobs"
+import { clip, formatDate, formatBdt } from "@/lib/format"
+import { getJobPosting } from "@/lib/jobs"
+import { ROLE_LABELS } from "@/lib/roles"
 
 import { ApplyAction } from "./_components/apply-action"
 
 export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Promise<Metadata> {
   const result = await getJobPosting((await params).id)
 
-  return { title: result.success ? result.data.title : "Job" }
-}
+  if (!result.success) {
+    return { title: "Job" }
+  }
 
-// The grid both the details and their skeleton use
-const GRID_CLASS = "grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+  const { title, role, zone, deadline, description } = result.data
+
+  // Shares show about 160 characters, so the summary comes first and the posting's own text after
+  return {
+    title,
+    description: `${ROLE_LABELS[role]} in ${zone.name}, apply by ${formatDate(deadline)}. ${clip(description, 160)}`,
+  }
+}
 
 // A missing or malformed id is a 404 page; other failures show in place
 async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
@@ -42,12 +51,8 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
     { label: "Apply by", value: formatDate(posting.deadline) },
   ]
 
-  /*
-  Phones read top to bottom: the title, the fee card, then the description. Desktop has two
-  columns: the title and description on the left, the card on the right beside them
-  */
   return (
-    <div className={GRID_CLASS}>
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
@@ -62,29 +67,18 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
         </p>
       </div>
 
-      {/*
-      Sticks at the same offset it starts at, so it never shifts while scrolling:
-      navbar (3.5rem + 1px border), main's top padding (2rem), the back link's row (2rem),
-      gap (2rem)
-      */}
-      <aside className="lg:sticky lg:top-38.25 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+      <aside>
         <Card>
           <CardContent className="flex flex-col gap-4">
             <p className="text-2xl">
               <span className="font-semibold">{formatBdt(posting.applicationFee)}</span>
               <span className="text-muted-foreground text-sm"> application fee</span>
             </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              {details.map(({ label, value }) => (
-                <div key={label} className="contents">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="truncate text-right">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {/* mt-2 on top of the 1rem gap is 1.5rem above the line, 1rem below */}
-            <div className="divider-dashed mt-2 flex justify-center pt-4">
-              <Suspense fallback={<div className="skeleton h-7 w-32 rounded-lg" />}>
+            <DetailList rows={details} />
+            {/* 1rem above the line (the gap) and 1rem below, as every card's actions */}
+            <div className="divider-dashed flex justify-center pt-4">
+              {/* A button, a note, or the user's application: which isn't known yet */}
+              <Suspense fallback={<Loader className="min-h-7" />}>
                 <ApplyAction posting={posting} />
               </Suspense>
             </div>
@@ -92,7 +86,7 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
         </Card>
       </aside>
 
-      <section aria-labelledby="description-heading" className="flex flex-col gap-2 lg:col-start-1">
+      <section aria-labelledby="description-heading" className="flex flex-col gap-2">
         <h2 id="description-heading" className="text-lg font-semibold">
           About the job
         </h2>
@@ -102,52 +96,11 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
   )
 }
 
-// The page while the posting loads, in the same grid: title block, fee card, description
-function JobDetailsSkeleton() {
-  return (
-    <div className={GRID_CLASS} aria-hidden="true">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <SkeletonText className="w-24 text-xs" />
-          <div className="skeleton h-5 w-12 rounded-4xl" />
-        </div>
-        <SkeletonText className="w-2/3 text-2xl" />
-        <SkeletonText className="w-40 text-sm" />
-      </div>
-
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-        <Card>
-          <CardContent className="flex flex-col gap-4">
-            <SkeletonText className="w-48 text-2xl" />
-            <div className="flex flex-col gap-2 text-sm">
-              {Array.from({ length: 4 }, (_, index) => (
-                <SkeletonText key={index} />
-              ))}
-            </div>
-            <div className="divider-dashed mt-2 flex justify-center pt-4">
-              <div className="skeleton h-7 w-32 rounded-lg" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex flex-col gap-2 lg:col-start-1">
-        <SkeletonText className="w-32 text-lg" />
-        <div>
-          <SkeletonText />
-          <SkeletonText />
-          <SkeletonText className="w-1/2" />
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
       <PageHeader back={{ href: "/jobs", label: "All jobs" }} />
-      <Suspense fallback={<JobDetailsSkeleton />}>
+      <Suspense fallback={<Loader />}>
         <JobDetails params={params} />
       </Suspense>
     </div>
