@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { nameSchema } from "@/lib/schemas"
+import { nameSchema, passwordSchema } from "@/lib/schemas"
 
 // These mirror the backend rules in docs/api-docs/auth.md
 
@@ -22,13 +22,7 @@ export const loginSchema = z.object({
 export const signupSchema = z.object({
   name: nameSchema,
   email,
-  // bcrypt reads only the first 72 bytes, so the backend refuses longer passwords
-  password: z
-    .string()
-    .min(8, { error: "Password must be at least 8 characters" })
-    .refine((value) => new TextEncoder().encode(value).length <= 72, {
-      error: "Password is too long",
-    }),
+  password: passwordSchema,
   turnstileToken,
 })
 
@@ -37,6 +31,16 @@ export const verifyEmailSchema = z.object({
   otp: z.string().regex(/^\d{6}$/, { error: "Enter the 6-digit code" }),
 })
 
+export const forgotPasswordSchema = z.object({ email, turnstileToken })
+
+export const resetPasswordSchema = z.object({
+  email,
+  otp: z.string().regex(/^\d{6}$/, { error: "Enter the 6-digit code" }),
+  newPassword: passwordSchema,
+})
+
+export type ForgotPasswordField = keyof z.infer<typeof forgotPasswordSchema>
+export type ResetPasswordField = keyof z.infer<typeof resetPasswordSchema>
 export type LoginField = keyof z.infer<typeof loginSchema>
 export type SignupField = keyof z.infer<typeof signupSchema>
 export type VerifyEmailField = keyof z.infer<typeof verifyEmailSchema>

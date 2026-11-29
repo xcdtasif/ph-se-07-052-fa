@@ -2,17 +2,22 @@
 
 import { useState } from "react"
 
+import { blurThenChange, submitWith, useAppForm } from "@/components/form/app-form"
+import { BotCheckField, useBotCheck, withBotCheckReset } from "@/components/shared/bot-check"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { useFormAction } from "@/hooks/use-form-action"
+import { FieldGroup } from "@/components/ui/field"
+import { useServerSubmit } from "@/hooks/use-server-submit"
+import { PASSWORD_MANAGER_IGNORE } from "@/lib/form"
 
 import { signupAction, verifyEmailAction } from "../_actions/auth-actions"
-import { BotCheckField, useBotCheck, withBotCheckReset } from "./bot-check"
+import { signupSchema, verifyEmailSchema } from "../_schemas/auth-schemas"
 import { GoogleLoginButton } from "./google-login"
-import { useAuthForm } from "./use-auth-form"
+import { useAfterLogin } from "./use-after-login"
 
-const toErrors = (messages?: string[]) => messages?.map((message) => ({ message }))
+// The schemas the actions check, minus what the form fills in itself: the bot check's token, and
+// the email the code was sent to
+const signupFieldsSchema = signupSchema.omit({ turnstileToken: true })
+const otpSchema = verifyEmailSchema.pick({ otp: true })
 
 /*
 Signing up takes two steps: the details, which email a code, then the code, which creates the
@@ -34,59 +39,65 @@ export function SignupFlow() {
 
 function SignupForm({ onCodeSent }: { onCodeSent: (email: string) => void }) {
   const botCheck = useBotCheck()
-  const [state, formAction, pending, formProps] = useFormAction(
-    withBotCheckReset(signupAction, botCheck.reset),
-    (state) => onCodeSent(state.values?.email ?? ""),
+  const server = useServerSubmit(withBotCheckReset(signupAction, botCheck.reset), (state) =>
+    onCodeSent(state.values?.email ?? ""),
   )
-  const errors = state.fieldErrors
+
+  const form = useAppForm({
+    defaultValues: { name: "", email: "", password: "" },
+    validationLogic: blurThenChange,
+    validators: { onDynamic: signupFieldsSchema },
+    listeners: { onChange: ({ fieldApi }) => server.clearError(fieldApi.name) },
+    onSubmit: ({ value }) => server.submit({ ...value, turnstileToken: botCheck.token }),
+  })
 
   return (
-    <form action={formAction} {...formProps} noValidate>
+    <form noValidate onSubmit={submitWith(form)}>
       <FieldGroup>
-        <Field data-invalid={Boolean(errors?.name)}>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
-          <Input
-            id="name"
-            name="name"
-            autoComplete="name"
-            defaultValue={state.values?.name}
-            aria-invalid={Boolean(errors?.name)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.name)} />
-        </Field>
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label="Name"
+              autoComplete="name"
+              // Password managers put the login's email in the first text field they find; the
+              // browser can still offer the person's name
+              {...PASSWORD_MANAGER_IGNORE}
+              serverErrors={server.errors?.name}
+            />
+          )}
+        </form.AppField>
 
-        <Field data-invalid={Boolean(errors?.email)}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            defaultValue={state.values?.email}
-            aria-invalid={Boolean(errors?.email)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.email)} />
-        </Field>
+        <form.AppField name="email">
+          {(field) => (
+            <field.TextField
+              label="Email"
+              type="email"
+              // The account's name to a password manager, so it fills the email here, not into Name
+              autoComplete="username"
+              serverErrors={server.errors?.email}
+            />
+          )}
+        </form.AppField>
 
-        <Field data-invalid={Boolean(errors?.password)}>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            aria-invalid={Boolean(errors?.password)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.password)} />
-        </Field>
+        <form.AppField name="password">
+          {(field) => (
+            <field.TextField
+              label="Password"
+              type="password"
+              autoComplete="new-password"
+              serverErrors={server.errors?.password}
+            />
+          )}
+        </form.AppField>
 
-        <BotCheckField botCheck={botCheck} errors={errors?.turnstileToken} />
+        <BotCheckField botCheck={botCheck} errors={server.errors?.turnstileToken} />
 
-        <Button type="submit" disabled={pending || !botCheck.token}>
-          {pending ? "Sending code…" : botCheck.token ? "Sign up" : "Checking if you're human…"}
+        <Button type="submit" disabled={server.pending || !botCheck.token}>
+          {server.pending
+            ? "Sending code…"
+            : botCheck.token
+              ? "Sign up"
+              : "Checking if you're human…"}
         </Button>
       </FieldGroup>
     </form>
@@ -94,33 +105,36 @@ function SignupForm({ onCodeSent }: { onCodeSent: (email: string) => void }) {
 }
 
 function VerifyEmailForm({ email, onBack }: { email: string; onBack: () => void }) {
-  const [state, formAction, pending, formProps] = useAuthForm(verifyEmailAction)
-  const errors = state.fieldErrors
+  const server = useServerSubmit(verifyEmailAction, useAfterLogin())
+
+  const form = useAppForm({
+    defaultValues: { otp: "" },
+    validationLogic: blurThenChange,
+    validators: { onDynamic: otpSchema },
+    listeners: { onChange: ({ fieldApi }) => server.clearError(fieldApi.name) },
+    onSubmit: ({ value }) => server.submit({ ...value, email }),
+  })
 
   return (
-    <form action={formAction} {...formProps} noValidate>
+    <form noValidate onSubmit={submitWith(form)}>
       <FieldGroup>
-        <input type="hidden" name="email" value={email} />
-
-        <Field data-invalid={Boolean(errors?.otp)}>
-          <FieldLabel htmlFor="otp">Verification code</FieldLabel>
-          <FieldDescription>6-digit code sent to {email}</FieldDescription>
-          <Input
-            id="otp"
-            name="otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            aria-invalid={Boolean(errors?.otp)}
-            required
-          />
-          <FieldError errors={toErrors(errors?.otp)} />
-        </Field>
+        <form.AppField name="otp">
+          {(field) => (
+            <field.TextField
+              label="Verification code"
+              description={`6-digit code sent to ${email}`}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              serverErrors={server.errors?.otp}
+            />
+          )}
+        </form.AppField>
 
         {/* Stacked buttons sit as close as the demo account buttons */}
-        <div className="flex flex-col gap-2">
-          <Button type="submit" disabled={pending}>
-            {pending ? "Verifying…" : "Verify and create account"}
+        <div className="flex flex-col gap-3">
+          <Button type="submit" disabled={server.pending}>
+            {server.pending ? "Verifying…" : "Verify and create account"}
           </Button>
           <Button type="button" variant="outline" onClick={onBack}>
             Use another email or send a new code

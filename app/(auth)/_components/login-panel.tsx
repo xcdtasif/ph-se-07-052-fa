@@ -1,6 +1,7 @@
 "use client"
 
-import { useBotCheck } from "./bot-check"
+import { useBotCheck } from "@/components/shared/bot-check"
+
 import { DemoLogin } from "./demo-login"
 import { GoogleLoginButton } from "./google-login"
 import { LoginForm } from "./login-form"

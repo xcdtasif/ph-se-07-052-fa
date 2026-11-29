@@ -2,18 +2,18 @@
 
 import { useRouter } from "next/navigation"
 
+import { withBotCheckReset } from "@/components/shared/bot-check"
 import { Button } from "@/components/ui/button"
-import { useFormAction } from "@/hooks/use-form-action"
+import { useServerSubmit } from "@/hooks/use-server-submit"
 
 import { demoLoginAction } from "../_actions/auth-actions"
-import { withBotCheckReset } from "./bot-check"
 import { TextSeparator } from "./text-separator"
 
 const ACCOUNTS = [
-  { value: "customer", label: "Customer 01" },
-  { value: "technician", label: "Technician 01" },
-  { value: "zoneManager", label: "Zone Manager 01" },
-  { value: "admin", label: "Admin 01" },
+  { value: "customer", label: "Customer" },
+  { value: "technician", label: "Technician" },
+  { value: "zoneManager", label: "Zone Manager" },
+  { value: "admin", label: "Admin" },
 ]
 
 type DemoLoginProps = {
@@ -22,34 +22,31 @@ type DemoLoginProps = {
 }
 
 /*
-Logs in as a sample user in one click; the clicked button's value names the account. It always
+Logs in as a sample user in one click (each role's 01 account, named without the number); the clicked button names the account. It always
 opens the dashboard rather than `?redirectTo=`, to show what that role can do
 */
 export function DemoLogin({ botCheck }: DemoLoginProps) {
   const router = useRouter()
-  const [, formAction, pending] = useFormAction(
-    withBotCheckReset(demoLoginAction, botCheck.reset),
-    () => router.push("/dashboard"),
+  const server = useServerSubmit(withBotCheckReset(demoLoginAction, botCheck.reset), () =>
+    router.push("/dashboard"),
   )
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <TextSeparator>Or try a demo account</TextSeparator>
-      <input type="hidden" name="turnstileToken" value={botCheck.token} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         {ACCOUNTS.map(({ value, label }) => (
           <Button
             key={value}
-            type="submit"
-            name="account"
-            value={value}
+            type="button"
             variant="outline"
-            disabled={pending || !botCheck.token}
+            disabled={server.pending || !botCheck.token}
+            onClick={() => void server.submit({ account: value, turnstileToken: botCheck.token })}
           >
             {label}
           </Button>
         ))}
       </div>
-    </form>
+    </div>
   )
 }

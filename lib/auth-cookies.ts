@@ -2,7 +2,7 @@ import "server-only"
 import { cookies } from "next/headers"
 
 import { env } from "@/config/env"
-import type { Tokens } from "@/lib/types"
+import { EMPLOYEE_ROLES, type EmployeeRole, type Tokens } from "@/lib/types"
 
 export const AUTH_COOKIE_NAMES = ["accessToken", "refreshToken"] as const
 
@@ -13,17 +13,40 @@ export type AuthCookie = {
 }
 
 /*
-A JWT's expiry, read without verifying it (only the backend has the secret). It only decides
-how long the browser keeps the cookie; the backend still checks the token on every request
+A JWT's claims, read without verifying it (only the backend has the secret). They only decide how
+long the browser keeps the cookie and where the proxy sends the user; the backend still checks
+the token, and reads the user's role itself, on every request
 */
-export const tokenExpiry = (token: string): Date | undefined => {
+const tokenClaims = (token: string): Record<string, unknown> => {
   try {
-    const { exp } = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString())
+    const claims: unknown = JSON.parse(
+      Buffer.from(token.split(".")[1] ?? "", "base64url").toString(),
+    )
 
-    return typeof exp === "number" ? new Date(exp * 1000) : undefined
+    return typeof claims === "object" && claims !== null ? (claims as Record<string, unknown>) : {}
   } catch {
-    return undefined
+    return {}
   }
+}
+
+export const tokenExpiry = (token: string): Date | undefined => {
+  const { exp } = tokenClaims(token)
+
+  return typeof exp === "number" ? new Date(exp * 1000) : undefined
+}
+
+/*
+The employee role an access token was issued with: null for a non-employee, undefined when the
+token doesn't say (one issued before tokens carried it), so the caller leaves the page to decide
+*/
+export const tokenRole = (token: string): EmployeeRole | null | undefined => {
+  const { role } = tokenClaims(token)
+
+  if (role === null) {
+    return null
+  }
+
+  return EMPLOYEE_ROLES.find((known) => known === role)
 }
 
 /*

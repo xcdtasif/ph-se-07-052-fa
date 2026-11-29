@@ -1,36 +1,28 @@
 "use server"
 
 import { redirect } from "next/navigation"
-import { z } from "zod"
 
 import { env } from "@/config/env"
 import { apiFetch } from "@/lib/api"
 import { clearAuthCookies, setAuthCookies } from "@/lib/auth-cookies"
 import { authFetch } from "@/lib/auth-fetch"
 import { getClientIp } from "@/lib/client-ip"
-import { formText, toFormError, type FormState } from "@/lib/form"
-import type { Session } from "@/lib/types"
+import { resetDashboardView } from "@/lib/dashboard-view"
+import { formText, invalid, toFormError, type FormState } from "@/lib/form"
+import type { AuthResponse } from "@/lib/types"
 
 import {
+  forgotPasswordSchema,
   loginSchema,
+  resetPasswordSchema,
   signupSchema,
   verifyEmailSchema,
+  type ForgotPasswordField,
   type LoginField,
+  type ResetPasswordField,
   type SignupField,
   type VerifyEmailField,
 } from "../_schemas/auth-schemas"
-
-const INVALID_FIELDS_MESSAGE = "Please fix the highlighted fields"
-
-const invalid = <Field extends string>(
-  error: z.ZodError,
-  values?: FormState<Field>["values"],
-): FormState<Field> => ({
-  success: false,
-  message: INVALID_FIELDS_MESSAGE,
-  fieldErrors: z.flattenError(error).fieldErrors as FormState<Field>["fieldErrors"],
-  values,
-})
 
 // Calls a backend endpoint that returns a session and stores its tokens as cookies
 const startSession = async <Field extends string>(
@@ -38,7 +30,7 @@ const startSession = async <Field extends string>(
   body: unknown,
   values?: FormState<Field>["values"],
 ): Promise<FormState<Field>> => {
-  const result = await apiFetch<Session>(path, {
+  const result = await apiFetch<AuthResponse>(path, {
     method: "POST",
     body,
     clientIp: await getClientIp(),
@@ -49,6 +41,8 @@ const startSession = async <Field extends string>(
   }
 
   await setAuthCookies(result.data)
+  // An employee's dashboard opens on their work after every login
+  await resetDashboardView()
 
   return { success: true, message: result.message }
 }
@@ -143,6 +137,68 @@ export const verifyEmailAction = async (
   }
 
   return startSession("/auth/verify-email", parsed.data, values)
+}
+
+/*
+Emails a reset code. The backend answers the same whether or not the email has an account, so
+this can't be used to find out who's signed up
+*/
+export const forgotPasswordAction = async (
+  formData: FormData,
+): Promise<FormState<ForgotPasswordField>> => {
+  const values = { email: formText(formData, "email") }
+  const parsed = forgotPasswordSchema.safeParse({
+    ...values,
+    turnstileToken: formText(formData, "turnstileToken"),
+  })
+
+  if (!parsed.success) {
+    return invalid(parsed.error, values)
+  }
+
+  const result = await apiFetch("/auth/forgot-password", {
+    method: "POST",
+    body: parsed.data,
+    clientIp: await getClientIp(),
+  })
+
+  if (!result.success) {
+    return toFormError(result, values)
+  }
+
+  return { success: true, message: result.message, values: { email: parsed.data.email } }
+}
+
+/*
+Sets the new password with the emailed code. The backend ends every session, so this device's
+cookies go too and the user logs in again with the new password
+*/
+export const resetPasswordAction = async (
+  formData: FormData,
+): Promise<FormState<ResetPasswordField>> => {
+  const values = { email: formText(formData, "email"), otp: formText(formData, "otp") }
+  const parsed = resetPasswordSchema.safeParse({
+    ...values,
+    newPassword: formText(formData, "newPassword"),
+  })
+
+  if (!parsed.success) {
+    return invalid(parsed.error, values)
+  }
+
+  const result = await apiFetch("/auth/reset-password", {
+    method: "POST",
+    body: parsed.data,
+    clientIp: await getClientIp(),
+  })
+
+  if (!result.success) {
+    return toFormError(result, values)
+  }
+
+  await clearAuthCookies()
+
+  return { success: true, message: result.message }
 }
 
 /*
