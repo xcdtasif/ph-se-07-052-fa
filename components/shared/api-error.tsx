@@ -1,26 +1,9 @@
-import type { ReactNode } from "react"
-
 import { loginAgainAction, logoutAction } from "@/app/(auth)/_actions/auth-actions"
 import { Button } from "@/components/ui/button"
 import type { ApiFailure } from "@/lib/api"
 
+import { ERROR_ACTION_PROPS, ErrorFrame } from "./error-frame"
 import { RetryButton } from "./retry-button"
-
-// Styled like the empty states: a dashed frame, muted text and a small outline button
-function ErrorFrame({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div
-      role="alert"
-      className="text-muted-foreground empty-state flex flex-col items-center gap-4"
-    >
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {children}
-    </div>
-  )
-}
-
-// As RetryButton and the empty states' actions look
-const ACTION_PROPS = { variant: "outline", size: "sm", className: "text-sm" } as const
 
 /*
 Shows a failed backend read on the page itself. Errors thrown from a Server
@@ -34,7 +17,7 @@ export function ApiError({ error }: { error: ApiFailure }) {
       <ErrorFrame title="Your session has ended">
         <p className="max-w-md">{error.message}</p>
         <form action={loginAgainAction}>
-          <Button type="submit" {...ACTION_PROPS}>
+          <Button type="submit" {...ERROR_ACTION_PROPS}>
             Log in again
           </Button>
         </form>
@@ -48,7 +31,7 @@ export function ApiError({ error }: { error: ApiFailure }) {
       <ErrorFrame title="You can't access this page">
         <p className="max-w-md">{error.message}</p>
         <form action={logoutAction}>
-          <Button type="submit" {...ACTION_PROPS}>
+          <Button type="submit" {...ERROR_ACTION_PROPS}>
             Log out
           </Button>
         </form>

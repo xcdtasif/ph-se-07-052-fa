@@ -27,9 +27,28 @@ const useMounted = () =>
   )
 
 /*
+Until the page is interactive: all three icons, CSS showing the one for the choice the theme
+provider's script put on <html> (`data-theme-choice`) before the page painted, System when there's
+none (JavaScript off). The server can't read localStorage, so it can't pick one itself
+*/
+function ChoiceFromHtml() {
+  return (
+    <>
+      <SunMoon
+        className="size-5 in-data-[theme-choice=dark]:hidden in-data-[theme-choice=light]:hidden"
+        aria-hidden="true"
+      />
+      <Sun className="hidden size-5 in-data-[theme-choice=light]:block" aria-hidden="true" />
+      <Moon className="hidden size-5 in-data-[theme-choice=dark]:block" aria-hidden="true" />
+      <span className="sr-only">Theme</span>
+    </>
+  )
+}
+
+/*
 One button cycling System, Light and Dark, showing the current choice: a sun and moon, a sun or
-a moon, with the choice as its name and tooltip. next-themes keeps the choice in localStorage,
-which the server can't read, so the button stays empty until the page is interactive
+a moon, with the choice as its name and tooltip. Once interactive it follows next-themes, another
+tab's change too; the script reads the new choice on the next load
 */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
@@ -50,7 +69,7 @@ export function ThemeToggle() {
           <span className="sr-only">Theme: {choice.label}</span>
         </>
       ) : (
-        <span className="sr-only">Theme</span>
+        <ChoiceFromHtml />
       )}
     </Button>
   )

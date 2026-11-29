@@ -3,6 +3,8 @@
 import { cn } from "cn"
 import * as React from "react"
 
+import { ClippedWords } from "@/components/shared/clipped-words"
+
 import { ScrollFade } from "./scroll-fade"
 
 // A table too wide for the screen scrolls sideways inside ScrollFade
@@ -68,13 +70,19 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+// Plain text is cut after its last whole word (ClippedWords), with the whole of it as a tooltip
+function TableCell({ className, children, title, ...props }: React.ComponentProps<"td">) {
+  const text = typeof children === "string" && children.trim() !== "" ? children : null
+
   return (
     <td
       data-slot="table-cell"
       className={cn("p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0", className)}
+      title={title ?? text ?? undefined}
       {...props}
-    />
+    >
+      {text ? <ClippedWords text={text} /> : children}
+    </td>
   )
 }
 

@@ -64,7 +64,8 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.9 0 0);
-  --input: oklch(0.922 0 0);
+  /* Field borders, a clear step darker than the card lines (--border), so inputs read on white */
+  --input: oklch(0.85 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -158,10 +159,11 @@ The dashed line above a footer: the rent card's note, request card actions, the 
 
 /*
 A loading placeholder. A light tint of the text colour, a little darker than the page and the
-muted grey, so it shows on the page and on white cards alike.
+muted grey, so it shows on the page and on white cards alike. Twice as strong in dark mode,
+where 5% of the light text barely shows on the near-black page
 */
 @utility skeleton {
-  @apply bg-foreground/5 animate-pulse;
+  @apply bg-foreground/5 dark:bg-foreground/10 animate-pulse;
 }
 
 /*
@@ -222,5 +224,16 @@ that 2rem for the gap. A page too short to scroll that far stops at its bottom.
   html {
     @apply font-sans;
     scroll-padding-top: calc(3.5rem + 1px + 2rem);
+  }
+}
+
+/*
+A search box's clear button is the browser's own (Chrome, Safari) and looks out of place; the
+fields have their own way back (Clear filters)
+*/
+@layer base {
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    appearance: none;
   }
 }

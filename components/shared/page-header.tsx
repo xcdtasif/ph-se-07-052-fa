@@ -2,6 +2,8 @@ import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
+import { ClippedWords } from "./clipped-words"
+
 type PageHeaderProps = {
   // A button or link on the right, e.g. Add job posting
   action?: ReactNode
@@ -40,7 +42,9 @@ export function PageHeader({ title, back, action }: PageHeaderProps) {
           </Link>
         </>
       ) : (
-        <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="truncate text-2xl font-semibold tracking-tight" title={title}>
+          <ClippedWords text={title} />
+        </h1>
       )}
       {action}
     </div>

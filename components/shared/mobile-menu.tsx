@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { AuthLink } from "./auth-link"
 import { HomeLink } from "./home-link"
 import { LogoutDialog } from "./logout-button"
+import { useSession } from "./session-provider"
 
 // Large links
 const menuLinkClass = buttonVariants({
@@ -58,7 +59,11 @@ middle, the current one semibold; the account buttons sit at the bottom under a 
 the same width. Log out closes the sheet, then asks in a dialog outside it, so the dialog isn't
 drawn over the menu.
 */
-export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
+export function MobileMenu() {
+  const session = useSession()
+  const loggedIn = Boolean(session)
+  // Employees can't apply, so Jobs is only for everyone else
+  const showJobs = !session?.employeeRole
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const [logoutOpen, setLogoutOpen] = useState(false)
@@ -118,10 +123,12 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
               aria-label="Menu"
               className="flex flex-1 flex-col items-center justify-center gap-3"
             >
-              {menuLink("/jobs", "Jobs")}
+              {menuLink("/schedules", "Schedules")}
+              {menuLink("/outages", "Outages")}
+              {showJobs && menuLink("/jobs", "Jobs")}
               {loggedIn && menuLink("/dashboard", "Dashboard")}
             </nav>
-            <div className="divider-dashed flex flex-col gap-2 pt-6">
+            <div className="divider-dashed flex flex-col gap-3 pt-6">
               {loggedIn ? (
                 <>
                   <Button
@@ -133,11 +140,11 @@ export function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
                     Log out
                   </Button>
                   <Link
-                    href="/profile"
+                    href="/account"
                     onClick={close}
                     className={buttonVariants({ variant: "outline" })}
                   >
-                    Profile
+                    Account
                   </Link>
                 </>
               ) : (

@@ -3,9 +3,11 @@ import { Geist, Geist_Mono } from "next/font/google"
 
 import { Footer } from "@/components/shared/footer"
 import { Navbar } from "@/components/shared/navbar"
+import { SessionProvider } from "@/components/shared/session-provider"
 import { ThemeProvider } from "@/components/shared/theme-provider"
 import { buttonVariants } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
+import { getSession } from "@/lib/session"
 
 import "./globals.css"
 
@@ -19,12 +21,30 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 })
 
+/*
+Links in shares need the site's address: Vercel gives the production one, local runs use their own.
+Open Graph and the X card take each page's title and description, since they set none of their own
+here, and the image from opengraph-image.tsx
+*/
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : `http://localhost:${process.env.PORT ?? 3000}`
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "GridLine",
     template: "%s | GridLine",
   },
   description: "Load shedding schedules and outage reports for your area.",
+  openGraph: {
+    siteName: "GridLine",
+    type: "website",
+    locale: "en_BD",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -60,11 +80,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           >
             Skip to content
           </a>
-          <Navbar />
-          <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8">
-            {children}
-          </main>
-          <Footer />
+          {/* Started here, awaited by the parts that need it (useSession) */}
+          <SessionProvider session={getSession()}>
+            <Navbar />
+            <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8">
+              {children}
+            </main>
+            <Footer />
+          </SessionProvider>
           {/* Offsets keep toasts below the sticky navbar; 3s instead of Sonner's 4s */}
           <Toaster
             richColors

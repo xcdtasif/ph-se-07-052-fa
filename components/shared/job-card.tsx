@@ -1,10 +1,9 @@
 import { CalendarClock, MapPin } from "lucide-react"
 import Link from "next/link"
 
-import { SkeletonText } from "@/components/shared/skeleton-text"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDate, formatBdt } from "@/lib/format"
-import { ROLE_LABELS } from "@/lib/jobs"
+import { ROLE_LABELS } from "@/lib/roles"
 import type { JobPosting } from "@/lib/types"
 
 import { JobStatusBadge } from "./job-status-badge"
@@ -48,26 +47,5 @@ export function JobCard({ posting }: { posting: JobPosting }) {
         </CardContent>
       </Card>
     </Link>
-  )
-}
-
-// The card while it loads: the same frame and rows, so it's as tall at every width
-export function JobCardSkeleton() {
-  return (
-    <Card className="w-full gap-0 py-0">
-      <CardContent className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <SkeletonText className="w-24 text-xs" />
-          <div className="skeleton h-5 w-12 rounded-4xl" />
-        </div>
-        <SkeletonText className="w-3/4" />
-        <SkeletonText className="w-1/2 text-sm" />
-        <SkeletonText className="w-2/5 text-sm" />
-        <div className="mt-auto flex items-center justify-between pt-2">
-          <SkeletonText className="w-20" />
-          <SkeletonText className="w-20 text-sm" />
-        </div>
-      </CardContent>
-    </Card>
   )
 }
