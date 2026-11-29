@@ -9,7 +9,7 @@ export type ApiMeta = {
   total: number
 }
 
-export type ApiSuccess<T> = {
+type ApiSuccess<T> = {
   success: true
   statusCode: number
   message: string
@@ -18,7 +18,7 @@ export type ApiSuccess<T> = {
 }
 
 // One problem with the request, e.g. a field that failed validation (`path` is its name)
-export type ApiError = {
+type ApiError = {
   path: string
   message: string
 }
