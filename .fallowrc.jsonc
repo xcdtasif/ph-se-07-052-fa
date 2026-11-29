@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // shadcn/ui components, copied whole: their unused parts stay so updates diff cleanly
+  "ignoreExports": [{ "file": "components/ui/**", "exports": ["*"] }],
+  // next.config.ts names it as the CSS loader, so nothing imports it
+  "ignoreDependencies": ["@tailwindcss/turbopack"],
+}
