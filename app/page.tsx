@@ -1,10 +1,24 @@
+import { Briefcase } from "lucide-react"
 import Link from "next/link"
 import { Suspense } from "react"
 
+import { RoleOverview } from "@/app/dashboard/_components/role-overviews"
 import { ApiError } from "@/components/shared/api-error"
-import { JobGrid, JobGridSkeleton } from "@/components/shared/job-grid"
+import { EmptyState } from "@/components/shared/empty-state"
+import { JobGrid } from "@/components/shared/job-grid"
+import { Loader } from "@/components/shared/loader"
 import { buttonVariants } from "@/components/ui/button"
+import { getCurrentUser } from "@/lib/auth-fetch"
+import { assignedHref, zoneReportsHref } from "@/lib/dashboard"
+import { getZones } from "@/lib/grid"
 import { getOpenJobPostings } from "@/lib/jobs"
+import { ROLE_LABELS } from "@/lib/roles"
+import { CONNECTION_HREF } from "@/lib/service-requests"
+import type { EmployeeRole } from "@/lib/types"
+
+import { AreaStatus } from "./_components/area-status"
+import { HeroFrame, outlineButton, primaryButton } from "./_components/hero"
+import { RightNow } from "./_components/right-now"
 
 const FEATURED_COUNT = 3
 
@@ -20,44 +34,157 @@ async function LatestJobs() {
   const postings = result.data.slice(0, FEATURED_COUNT)
 
   if (postings.length === 0) {
-    return <p className="empty-state">No open jobs right now. Check back soon.</p>
+    return <EmptyState icon={Briefcase} message="No open jobs right now. Check back soon." />
   }
 
   return <JobGrid postings={postings} />
 }
 
+const smallOutlineButton = buttonVariants({ variant: "outline", size: "sm", className: "text-sm" })
+
+// An employee's first job of the day: their queue, or for an admin the company's figures
+const ROLE_ACTIONS: Record<EmployeeRole, { href: string; label: string }> = {
+  TECHNICIAN: { href: assignedHref(), label: "Assigned outages" },
+  ZONE_MANAGER: { href: zoneReportsHref("PENDING"), label: "Review outage reports" },
+  ADMIN: { href: "/dashboard/analytics", label: "View analytics" },
+}
+
+// What an employee's day is about, over their queue's button; a Zone Manager's names their zone
+const EMPLOYEE_HEROES: Record<EmployeeRole, (zone: string) => { title: string; text: string }> = {
+  TECHNICIAN: () => ({
+    title: "Your outages, start to fix",
+    text: "Start work on the outages assigned to you, and mark the power back on once it's fixed.",
+  }),
+  ZONE_MANAGER: (zone) => ({
+    title: `Keep ${zone} running`,
+    text: "Review outage reports, send technicians and confirm the week's load shedding.",
+  }),
+  ADMIN: () => ({
+    title: "Run GridLine from one place",
+    text: "Hire the crews, keep the grid and fees current, and watch how fast outages get fixed.",
+  }),
+}
+
+// The heading over an employee's figures
+const WORK_TITLES: Record<EmployeeRole, string> = {
+  TECHNICIAN: "Your work",
+  ZONE_MANAGER: "Your zone",
+  ADMIN: "The company",
+}
+
+const TAGLINE = "Power outages, tracked to the fix"
+const PITCH =
+  "Follow outages in your area until the power is back, and join the crews who keep the lights on."
+
+/*
+The hero for whoever is looking. A connected customer sees the power in their area; an employee
+sees what their role's day is about, with their queue and their dashboard (they can't apply);
+anyone else checks their area's load shedding or gets connected. Reads the session, so it sits inside <Suspense>
+*/
+async function Hero() {
+  const me = await getCurrentUser()
+  const user = me.success ? me.data : null
+
+  if (user?.employee) {
+    const { role, zoneId } = user.employee
+    const action = ROLE_ACTIONS[role]
+    const zones = zoneId ? await getZones() : null
+    const zone = zones?.success ? zones.data.find(({ id }) => id === zoneId)?.name : undefined
+    const hero = EMPLOYEE_HEROES[role](zone ?? "your zone")
+
+    return (
+      <HeroFrame
+        eyebrow={zone ? `${ROLE_LABELS[role]} · ${zone}` : ROLE_LABELS[role]}
+        title={hero.title}
+        text={hero.text}
+      >
+        <Link href={action.href} className={primaryButton}>
+          {action.label}
+        </Link>
+        <Link href="/dashboard" className={outlineButton}>
+          Open dashboard
+        </Link>
+      </HeroFrame>
+    )
+  }
+
+  if (user?.customer) {
+    return <AreaStatus areaId={user.customer.areaId} />
+  }
+
+  return (
+    <HeroFrame title={TAGLINE} text={PITCH}>
+      <Link href="/schedules" className={primaryButton}>
+        Check your area
+      </Link>
+      <Link href={CONNECTION_HREF} className={outlineButton}>
+        Get connected
+      </Link>
+    </HeroFrame>
+  )
+}
+
+/*
+Below the hero: an employee's figures for their role, the ones on their dashboard, each opening
+its list. Anyone else gets the outages open right now, then the jobs closing soon (jobs aren't for
+employees, whose job pages send them to their dashboard)
+*/
+async function BelowHero() {
+  const me = await getCurrentUser()
+  const employee = me.success ? me.data.employee : null
+
+  if (!me.success || !employee) {
+    return (
+      <>
+        <RightNow />
+        <JobsSection />
+      </>
+    )
+  }
+
+  return (
+    <section aria-labelledby="work-heading" className="flex flex-col gap-6">
+      {/* No dashboard link here: the hero's "Open dashboard" sits just above */}
+      <h2 id="work-heading" className="text-2xl font-semibold tracking-tight">
+        {WORK_TITLES[employee.role]}
+      </h2>
+      <Suspense fallback={<Loader />}>
+        <RoleOverview user={me.data} role={employee.role} />
+      </Suspense>
+    </section>
+  )
+}
+
+function JobsSection() {
+  return (
+    <section aria-labelledby="jobs-heading" className="flex flex-col gap-6">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="jobs-heading" className="text-2xl font-semibold tracking-tight">
+          Jobs closing soon
+        </h2>
+        <Link href="/jobs" className={smallOutlineButton}>
+          View all
+        </Link>
+      </div>
+      <Suspense fallback={<Loader />}>
+        <LatestJobs />
+      </Suspense>
+    </section>
+  )
+}
+
 export default function HomePage() {
   return (
     <div className="flex flex-col gap-16">
-      <section className="flex flex-col items-center gap-4 py-12 text-center sm:py-20">
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          Power outages, tracked to the fix
-        </h1>
-        <p className="text-muted-foreground max-w-xl text-lg text-pretty">
-          Follow outages in your area until the power is back, and join the crews who keep the
-          lights on.
-        </p>
-        <Link href="/jobs" className={buttonVariants({ size: "lg" })}>
-          Browse jobs
-        </Link>
-      </section>
+      {/* The hero's words differ by who's looking; it keeps about a hero's height while it loads */}
+      <Suspense fallback={<Loader className="min-h-64 sm:min-h-84" />}>
+        <Hero />
+      </Suspense>
 
-      <section aria-labelledby="jobs-heading" className="flex flex-col gap-6">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="jobs-heading" className="text-2xl font-semibold tracking-tight">
-            Closing soon
-          </h2>
-          <Link
-            href="/jobs"
-            className={buttonVariants({ variant: "outline", size: "sm", className: "text-sm" })}
-          >
-            View all
-          </Link>
-        </div>
-        <Suspense fallback={<JobGridSkeleton count={FEATURED_COUNT} />}>
-          <LatestJobs />
-        </Suspense>
-      </section>
+      {/* Who's looking decides what's here (a visitor's outages and jobs, or an employee's figures) */}
+      <Suspense fallback={<Loader />}>
+        <BelowHero />
+      </Suspense>
     </div>
   )
 }
