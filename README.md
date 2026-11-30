@@ -135,6 +135,11 @@ pnpm dev                     # http://localhost:3000
 | `pnpm lint`      | Lint the code and apply fixes               |
 | `pnpm dead-code` | Find unused files, exports and dependencies |
 
+## API Integration
+
+[API_INTEGRATION.md](API_INTEGRATION.md) explains how the frontend calls the backend, and lists
+every endpoint with the route, component and Server Action that use it.
+
 ## Project Structure
 
 ```text
