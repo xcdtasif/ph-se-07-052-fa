@@ -53,8 +53,10 @@ const useShownErrors = (serverErrors?: string[]) => {
 
 /*
 Edits a field's value. Before the first submit the form checks a field when it's left
-(blurThenChange), so one already showing an error is checked again on each edit too: the error goes
-as soon as it's fixed, not when the field is next left
+(blurThenChange), so one holding an error is checked again on each edit too: a shown error goes as
+soon as it's fixed, not when the field is next left. That includes an error not shown yet: leaving
+one field checks the whole form, which gives an untouched field its error, and pressing Enter in
+it once filled would otherwise submit against that stale error
 */
 const useChange = <Value,>() => {
   const field = useFieldContext<Value>()
@@ -62,7 +64,7 @@ const useChange = <Value,>() => {
   return (value: Value) => {
     field.handleChange(value)
 
-    if (field.state.meta.isBlurred && field.state.meta.errors.length > 0) {
+    if (field.state.meta.errors.length > 0) {
       void field.validate("blur")
     }
   }
