@@ -1,17 +1,20 @@
+import { Plug } from "lucide-react"
 import type { Metadata } from "next"
-import Link from "next/link"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
-import { PageHeader } from "@/components/shared/page-header"
-import { buttonVariants } from "@/components/ui/button"
+import { EmptyState } from "@/components/shared/empty-state"
+import { Loader } from "@/components/shared/loader"
+import { reportStatusLabel } from "@/components/shared/report-status-badge"
+import { StatusFilterSkeleton } from "@/components/shared/status-filter"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { parseStatus } from "@/lib/dashboard"
 import { getAreas } from "@/lib/grid"
 import { parsePage } from "@/lib/pagination"
+import { CONNECTION_HREF } from "@/lib/service-requests"
 import { OUTAGE_REPORT_STATUSES } from "@/lib/types"
 
-import { MyReports, MyReportsSkeleton, ReportStatusFilter } from "./_components/my-reports"
+import { MyReports, ReportStatusFilter } from "./_components/my-reports"
 import { ReportDialog } from "./_components/report-dialog"
 
 export const metadata: Metadata = {
@@ -33,18 +36,14 @@ async function ReportAction() {
   return <ReportDialog areaName={area?.name ?? "your area"} />
 }
 
-// Reports need a connection's area, so a user without one is sent to set it up
+// Reports need a connection's area, so a user without one is sent to request one
 function NoConnection() {
   return (
-    <div className="text-muted-foreground empty-state flex flex-col items-center gap-4">
-      <p>Add your electricity connection to report outages in your area.</p>
-      <Link
-        href="/profile"
-        className={buttonVariants({ variant: "outline", size: "sm", className: "text-sm" })}
-      >
-        Go to your profile
-      </Link>
-    </div>
+    <EmptyState
+      icon={Plug}
+      message="Request a connection to report outages in your area."
+      action={{ href: CONNECTION_HREF, label: "Go to your connection" }}
+    />
   )
 }
 
@@ -70,10 +69,18 @@ async function ReportsList({
 
   return (
     <div className="flex flex-col gap-6">
-      <ReportStatusFilter status={status} />
+      <ReportStatusFilter
+        status={status}
+        action={
+          // It can be left out (a lookup fails), so nothing holds its place
+          <Suspense fallback={null}>
+            <ReportAction />
+          </Suspense>
+        }
+      />
       {/* A page change jumps here, to the top of the table */}
       <div id="reports" className="jump-target-4">
-        <Suspense fallback={<MyReportsSkeleton />}>
+        <Suspense fallback={<Loader />}>
           <MyReports page={page} status={status} />
         </Suspense>
       </div>
@@ -85,8 +92,8 @@ async function ReportsList({
 function ReportsPageSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-hidden="true">
-      <div className="skeleton h-9 w-full max-w-md rounded-lg" />
-      <MyReportsSkeleton />
+      <StatusFilterSkeleton statuses={OUTAGE_REPORT_STATUSES} statusLabel={reportStatusLabel} />
+      <Loader />
     </div>
   )
 }
@@ -94,14 +101,6 @@ function ReportsPageSkeleton() {
 export default function ReportsPage({ searchParams }: PageProps<"/dashboard/reports">) {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader
-        title="Outage reports"
-        action={
-          <Suspense fallback={<div className="skeleton h-7 w-32 rounded-lg" aria-hidden="true" />}>
-            <ReportAction />
-          </Suspense>
-        }
-      />
       <Suspense fallback={<ReportsPageSkeleton />}>
         <ReportsList searchParams={searchParams} />
       </Suspense>

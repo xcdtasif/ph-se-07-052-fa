@@ -4,16 +4,16 @@ import Link from "next/link"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
+import { Loader } from "@/components/shared/loader"
 import { PageHeader } from "@/components/shared/page-header"
-import { SkeletonText } from "@/components/shared/skeleton-text"
+import { PaymentPoller } from "@/components/shared/payment-poller"
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { authFetch } from "@/lib/auth-fetch"
 import { formatBdt } from "@/lib/format"
+import { paymentItem } from "@/lib/payments"
 import type { Payment } from "@/lib/types"
 
 import { PaymentNote, PaymentOutcome } from "../_components/payment-outcome"
-import { PaymentPoller } from "./_components/payment-poller"
 
 export const metadata: Metadata = {
   title: "Payment",
@@ -22,17 +22,19 @@ export const metadata: Metadata = {
 const actionClassName = buttonVariants({ size: "sm", className: "text-sm" })
 
 function PaymentDetails({ payment }: { payment: Payment }) {
+  const { title, kind } = paymentItem(payment)
+
   return (
     <div className="flex flex-col items-center gap-1">
-      <p className="text-base font-medium">{payment.application.jobPosting.title}</p>
+      <p className="text-base font-medium">{title}</p>
       <p className="text-2xl font-semibold">{formatBdt(payment.amount)}</p>
-      <p className="text-muted-foreground">Application fee</p>
+      <p className="text-muted-foreground">{kind}</p>
     </div>
   )
 }
 
-const jobLink = (payment: Payment, label: string) => (
-  <Link href={`/jobs/${payment.application.jobPosting.id}`} className={actionClassName}>
+const itemLink = (payment: Payment, label: string) => (
+  <Link href={paymentItem(payment).href} className={actionClassName}>
     {label}
   </Link>
 )
@@ -50,7 +52,7 @@ function PaymentNotFound() {
         </Link>
       }
     >
-      <PaymentNote>We couldn&apos;t find a payment of yours matching this link.</PaymentNote>
+      <PaymentNote>No payment of yours matches this link.</PaymentNote>
     </PaymentOutcome>
   )
 }
@@ -112,7 +114,7 @@ async function PaymentResult({
         action={<PaymentPoller />}
       >
         <PaymentDetails payment={payment} />
-        <PaymentNote>Stripe usually confirms within a few seconds.</PaymentNote>
+        <PaymentNote>This takes a few seconds.</PaymentNote>
       </PaymentOutcome>
     )
   }
@@ -124,10 +126,10 @@ async function PaymentResult({
         icon={CircleX}
         iconClassName="text-red-600 dark:text-red-400"
         title="Payment not completed"
-        action={jobLink(payment, "Back to the job")}
+        action={itemLink(payment, paymentItem(payment).backLabel)}
       >
         <PaymentDetails payment={payment} />
-        <PaymentNote>The checkout expired, so you weren&apos;t charged.</PaymentNote>
+        <PaymentNote>The checkout expired. You weren&apos;t charged.</PaymentNote>
       </PaymentOutcome>
     )
   }
@@ -137,32 +139,11 @@ async function PaymentResult({
       icon={CircleCheck}
       iconClassName="text-emerald-600 dark:text-emerald-400"
       title="Payment successful"
-      action={jobLink(payment, "View your application")}
+      action={itemLink(payment, paymentItem(payment).doneLabel)}
     >
       <PaymentDetails payment={payment} />
-      <PaymentNote>Your application is submitted.</PaymentNote>
+      <PaymentNote>{paymentItem(payment).doneNote}</PaymentNote>
     </PaymentOutcome>
-  )
-}
-
-// The successful card while the payment loads: icon, heading, the details, note and the button
-function PaymentResultSkeleton() {
-  return (
-    <Card aria-hidden="true">
-      <CardContent className="flex flex-col items-center gap-4 pt-4">
-        <div className="skeleton size-10 rounded-full" />
-        <SkeletonText className="w-44 text-lg" />
-        <div className="flex w-full flex-col items-center gap-1">
-          <SkeletonText className="w-56 text-base" />
-          <SkeletonText className="w-28 text-2xl" />
-          <SkeletonText className="w-28" />
-        </div>
-        <SkeletonText className="w-52" />
-        <div className="divider-dashed mt-2 flex w-full justify-center pt-4">
-          <div className="skeleton h-7 w-40 rounded-lg" />
-        </div>
-      </CardContent>
-    </Card>
   )
 }
 
@@ -172,7 +153,7 @@ export default function PaymentSuccessPage({ searchParams }: PageProps<"/payment
       <PageHeader title="Payment" />
       {/* Screen readers hear the new status when polling swaps the card */}
       <div aria-live="polite">
-        <Suspense fallback={<PaymentResultSkeleton />}>
+        <Suspense fallback={<Loader />}>
           <PaymentResult searchParams={searchParams} />
         </Suspense>
       </div>

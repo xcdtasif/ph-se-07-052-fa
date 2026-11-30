@@ -7,16 +7,7 @@ import { authFetch } from "@/lib/auth-fetch"
 import { formText, toFormError, type FormState } from "@/lib/form"
 import type { OutageReport } from "@/lib/types"
 
-export type ReportField = "description"
-
-// Mirrors POST /outage-reports in the backend docs/api-docs/outage.md: an optional note
-const reportSchema = z.object({
-  description: z
-    .string()
-    .trim()
-    .max(500, { error: "Keep it to 500 characters" })
-    .transform((value) => value || undefined),
-})
+import { reportSchema, type ReportField } from "../_schemas/report-schema"
 
 /*
 Reports an outage in the customer's area. The backend's message says whether it's waiting for

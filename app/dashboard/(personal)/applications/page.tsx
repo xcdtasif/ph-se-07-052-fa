@@ -1,16 +1,14 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { PageHeader } from "@/components/shared/page-header"
+import { applicationStatusLabel } from "@/components/shared/application-status-badge"
+import { Loader } from "@/components/shared/loader"
+import { StatusFilterSkeleton } from "@/components/shared/status-filter"
 import { parseStatus } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
 import { APPLICATION_STATUSES } from "@/lib/types"
 
-import {
-  ApplicationStatusFilter,
-  MyApplications,
-  MyApplicationsSkeleton,
-} from "./_components/my-applications"
+import { ApplicationStatusFilter, MyApplications } from "./_components/my-applications"
 
 export const metadata: Metadata = {
   title: "Applications",
@@ -32,7 +30,7 @@ async function ApplicationsList({
       <ApplicationStatusFilter status={status} />
       {/* A page change jumps here, to the top of the table */}
       <div id="applications" className="jump-target-4">
-        <Suspense fallback={<MyApplicationsSkeleton />}>
+        <Suspense fallback={<Loader />}>
           <MyApplications page={page} status={status} />
         </Suspense>
       </div>
@@ -44,8 +42,8 @@ async function ApplicationsList({
 function ApplicationsPageSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-hidden="true">
-      <div className="skeleton h-9 w-full max-w-xl rounded-lg" />
-      <MyApplicationsSkeleton />
+      <StatusFilterSkeleton statuses={APPLICATION_STATUSES} statusLabel={applicationStatusLabel} />
+      <Loader />
     </div>
   )
 }
@@ -53,7 +51,6 @@ function ApplicationsPageSkeleton() {
 export default function ApplicationsPage({ searchParams }: PageProps<"/dashboard/applications">) {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Applications" />
       <Suspense fallback={<ApplicationsPageSkeleton />}>
         <ApplicationsList searchParams={searchParams} />
       </Suspense>

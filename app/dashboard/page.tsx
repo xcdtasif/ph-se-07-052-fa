@@ -2,53 +2,34 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
-import { PageHeader } from "@/components/shared/page-header"
-import { SkeletonText } from "@/components/shared/skeleton-text"
+import { Loader } from "@/components/shared/loader"
 import { getCurrentUser } from "@/lib/auth-fetch"
-import { DASHBOARD_SECTIONS, dashboardRoleOf } from "@/lib/dashboard"
+import { dashboardRoleOf } from "@/lib/dashboard"
+import { getDashboardView } from "@/lib/dashboard-view"
 
-import { RoleOverview, RoleOverviewSkeleton } from "./_components/role-overviews"
-import { SectionCards } from "./_components/section-cards"
+import { RoleOverview } from "./_components/role-overviews"
 
 export const metadata: Metadata = {
   title: "Dashboard",
 }
 
 /*
-The user's role decides both rows: its pages as cards, when it has any yet, then its figures,
-which stream in after the user. Per-user, so it sits inside <Suspense>
+The figures of the side on show (the tabs above switch it), which stream in after the user.
+Per-user, so it sits inside <Suspense>
 */
 async function RoleDashboard() {
-  const me = await getCurrentUser()
+  const [me, view] = await Promise.all([getCurrentUser(), getDashboardView()])
 
   if (!me.success) {
     return <ApiError error={me} />
   }
 
-  const role = dashboardRoleOf(me.data)
-  const sections = DASHBOARD_SECTIONS[role]
+  const role = dashboardRoleOf(me.data, view)
 
   return (
-    <div className="flex flex-col gap-10">
-      {sections.length > 0 && <SectionCards sections={sections} />}
-      <Suspense fallback={<RoleOverviewSkeleton user={me.data} role={role} />}>
-        <RoleOverview user={me.data} role={role} />
-      </Suspense>
-    </div>
-  )
-}
-
-// Before the role is known: a heading and a row of cards, the shape every role starts with
-function RoleDashboardSkeleton() {
-  return (
-    <div className="flex flex-col gap-4" aria-hidden="true">
-      <SkeletonText className="w-32 text-lg" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="skeleton h-27 rounded-xl" />
-        ))}
-      </div>
-    </div>
+    <Suspense fallback={<Loader />}>
+      <RoleOverview user={me.data} role={role} />
+    </Suspense>
   )
 }
 
@@ -56,8 +37,8 @@ function RoleDashboardSkeleton() {
 export default function DashboardPage() {
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Dashboard" />
-      <Suspense fallback={<RoleDashboardSkeleton />}>
+      {/* Each role's overview differs; its own skeleton follows once the role is known */}
+      <Suspense fallback={<Loader />}>
         <RoleDashboard />
       </Suspense>
     </section>

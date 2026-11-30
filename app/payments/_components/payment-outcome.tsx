@@ -24,7 +24,7 @@ export function PaymentOutcome({
         <Icon className={cn("size-10", iconClassName)} aria-hidden="true" />
         <h2 className="text-lg font-semibold">{title}</h2>
         {children}
-        <div className="divider-dashed mt-2 flex w-full justify-center pt-4">{action}</div>
+        <div className="divider-dashed flex w-full justify-center pt-4">{action}</div>
       </CardContent>
     </Card>
   )

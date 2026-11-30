@@ -1,0 +1,172 @@
+import type { Metadata } from "next"
+import { Suspense } from "react"
+
+import { ApiError } from "@/components/shared/api-error"
+import { DetailList } from "@/components/shared/detail-list"
+import { Loader } from "@/components/shared/loader"
+import { RequestStatusBadge } from "@/components/shared/request-status-badge"
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { authFetch, getCurrentUser } from "@/lib/auth-fetch"
+import { formatBdt, formatDateTime } from "@/lib/format"
+import { getAreas } from "@/lib/grid"
+import { FORM_COLUMN } from "@/lib/layout"
+import { parsePage } from "@/lib/pagination"
+import { getServiceFees } from "@/lib/service-fees"
+import { isOpenRequest, SERVICE_REQUEST_LABELS } from "@/lib/service-requests"
+import type { ServiceRequest, ServiceRequestType } from "@/lib/types"
+import { cn } from "@/lib/utils"
+
+import {
+  CancelRequestButton,
+  ConnectionRequestForm,
+  PayRequestButton,
+  RequestDialog,
+} from "./_components/request-forms"
+import { RequestHistory } from "./_components/request-history"
+
+export const metadata: Metadata = {
+  title: "Connection",
+}
+
+// The facts of a connection or request, N/A for anything missing
+const Details = ({ rows }: { rows: { label: string; value: string | null }[] }) => (
+  <DetailList rows={rows.map(({ label, value }) => ({ label, value: value ?? "N/A" }))} />
+)
+
+// The open request: what it's for, where it stands, and paying or cancelling it
+function OpenRequestCard({ request }: { request: ServiceRequest }) {
+  const approved = request.status === "APPROVED"
+
+  return (
+    <Card>
+      <CardHeader className="flex items-center justify-between gap-4">
+        <CardTitle>
+          <h2>{SERVICE_REQUEST_LABELS[request.type]} request</h2>
+        </CardTitle>
+        <RequestStatusBadge status={request.status} />
+      </CardHeader>
+      <CardContent>
+        <Details
+          rows={[
+            { label: "Area", value: request.area.name },
+            { label: "Zone", value: request.area.feeder.zone.name },
+            ...(request.reason ? [] : [{ label: "Address", value: request.address }]),
+            { label: "Meter number", value: request.meterNumber },
+            { label: "Fee", value: request.fee === null ? null : formatBdt(request.fee) },
+            { label: "Sent", value: formatDateTime(request.createdAt) },
+          ]}
+        />
+      </CardContent>
+      <CardFooter className="flex flex-wrap justify-center gap-3">
+        {approved && request.fee !== null && <PayRequestButton requestId={request.id} />}
+        <CancelRequestButton requestId={request.id} />
+      </CardFooter>
+    </Card>
+  )
+}
+
+/*
+Reads the user, their newest request (an open one is always the newest, as there's only one at a
+time), the fees and the areas. Per-user, so it sits inside <Suspense>
+*/
+async function ConnectionPanel() {
+  const [me, latest, fees, areas] = await Promise.all([
+    getCurrentUser(),
+    authFetch<ServiceRequest[]>("/service-requests/me?limit=1"),
+    getServiceFees(),
+    getAreas(),
+  ])
+
+  const failure = [me, latest, fees, areas].find((result) => !result.success)
+
+  if (failure && !failure.success) {
+    return <ApiError error={failure} />
+  }
+
+  if (!me.success || !latest.success || !fees.success || !areas.success) {
+    return null
+  }
+
+  const newest = latest.data[0]
+  const open = newest && isOpenRequest(newest) ? newest : null
+  const feeOf = (type: ServiceRequestType) =>
+    fees.data.find((fee) => fee.type === type)?.amount ?? null
+  const { customer, phone } = me.data
+  const area = customer && areas.data.find(({ id }) => id === customer.areaId)
+
+  return (
+    <div className="flex flex-col gap-6">
+      {customer ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>Your connection</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Details
+              rows={[
+                { label: "Area", value: area?.name ?? null },
+                { label: "Zone", value: area?.feeder.zone.name ?? null },
+                { label: "Address", value: customer.address },
+                { label: "Meter number", value: customer.meterNumber },
+                { label: "Phone", value: phone },
+              ]}
+            />
+          </CardContent>
+          {/* One request at a time, so these wait while one is open */}
+          {!open && (
+            <CardFooter className="flex flex-wrap justify-center gap-3">
+              <RequestDialog type="MOVE" areas={areas.data} fee={feeOf("MOVE")} />
+              <RequestDialog type="METER_CHANGE" areas={areas.data} fee={feeOf("METER_CHANGE")} />
+              <RequestDialog type="DISCONNECTION" areas={areas.data} fee={null} />
+            </CardFooter>
+          )}
+        </Card>
+      ) : (
+        !open && (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>Request a connection</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ConnectionRequestForm areas={areas.data} phone={phone} fee={feeOf("CONNECTION")} />
+            </CardContent>
+          </Card>
+        )
+      )}
+      {open && <OpenRequestCard request={open} />}
+    </div>
+  )
+}
+
+async function History({ searchParams }: Pick<PageProps<"/dashboard/connection">, "searchParams">) {
+  const page = parsePage((await searchParams).page)
+
+  return <RequestHistory page={page} />
+}
+
+export default function ConnectionPage({ searchParams }: PageProps<"/dashboard/connection">) {
+  return (
+    // One column, like the account page
+    <section className={cn(FORM_COLUMN, "flex flex-col gap-6")}>
+      <Suspense fallback={<Loader />}>
+        <ConnectionPanel />
+      </Suspense>
+
+      <section aria-labelledby="requests-heading" className="flex flex-col gap-4">
+        <h2 id="requests-heading" className="text-lg font-semibold tracking-tight">
+          Requests
+        </h2>
+        {/* A page change jumps here, to the top of the table */}
+        <div id="requests" className="jump-target-4">
+          <Suspense fallback={<Loader />}>
+            <History searchParams={searchParams} />
+          </Suspense>
+        </div>
+      </section>
+    </section>
+  )
+}

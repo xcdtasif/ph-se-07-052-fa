@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import { PageHeader } from "@/components/shared/page-header"
 import { buttonVariants } from "@/components/ui/button"
+import { CONNECTION_HREF } from "@/lib/service-requests"
 
 import { PaymentNote, PaymentOutcome } from "../_components/payment-outcome"
 
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
 }
 
 /*
-Stripe sends the user here from the checkout's back link. The checkout stays open, and the job
-page's Pay button returns to it until it expires
+Stripe sends the user here from a service fee checkout's back link (an application's returns to
+its status page). The checkout stays open, and the connection page's Pay button returns to it
+until it expires
 */
 export default function PaymentCancelPage() {
   return (
@@ -24,14 +26,16 @@ export default function PaymentCancelPage() {
         iconClassName="text-muted-foreground"
         title="Payment cancelled"
         action={
-          <Link href="/jobs" className={buttonVariants({ size: "sm", className: "text-sm" })}>
-            View jobs
+          <Link
+            href={CONNECTION_HREF}
+            className={buttonVariants({ size: "sm", className: "text-sm" })}
+          >
+            View your connection
           </Link>
         }
       >
         <PaymentNote>
-          You weren&apos;t charged. Your application waits for the fee; pay it from the job&apos;s
-          page while the posting is open.
+          You weren&apos;t charged. You can pay later from your connection page.
         </PaymentNote>
       </PaymentOutcome>
     </section>
