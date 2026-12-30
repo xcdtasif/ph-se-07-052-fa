@@ -126,13 +126,14 @@ pnpm dev                     # http://localhost:3000
 
 ### Scripts
 
-| Script       | What it does                  |
-| ------------ | ----------------------------- |
-| `pnpm dev`   | Start the dev server          |
-| `pnpm build` | Clear `.next` and build       |
-| `pnpm start` | Run the built app             |
-| `pnpm fmt`   | Format the code               |
-| `pnpm lint`  | Lint the code and apply fixes |
+| Script             | What it does                                                 |
+| ------------------ | ------------------------------------------------------------ |
+| `pnpm dev`         | Start the dev server                                         |
+| `pnpm build`       | Clear `.next` and build                                      |
+| `pnpm start`       | Run the built app                                            |
+| `pnpm fmt`         | Format the code                                              |
+| `pnpm lint`        | Lint the code and apply fixes                                |
+| `pnpm vc:env-sync` | Replace the Vercel project's env vars with `.env.production` |
 
 ## API Integration
 
@@ -149,5 +150,6 @@ components/shared/   Reusable pieces: status badges, filters, pagination, empty 
 components/ui/       shadcn/ui components
 hooks/               Custom hooks
 lib/                 API client, cached fetches, formatting, types matching the API
+scripts/             Vercel env sync
 proxy.ts             Session refresh and route protection
 ```
