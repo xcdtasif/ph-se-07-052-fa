@@ -8,8 +8,7 @@
     "build": "pnpm clean && next build",
     "start": "next start",
     "fmt": "oxfmt",
-    "lint": "oxlint --fix",
-    "dead-code": "fallow dead-code"
+    "lint": "oxlint --fix"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -36,7 +35,6 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "fallow": "^3.50.0",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "tailwindcss": "4.3.3",

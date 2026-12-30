@@ -95,7 +95,7 @@ reached from the emailed link.
 | Notifications | Sonner                                               |
 | Auth          | Email/password, Google sign-in, Cloudflare Turnstile |
 | Other         | pdf.js (CV preview), next-themes (light and dark)    |
-| Quality       | oxlint, oxfmt, Fallow                                |
+| Quality       | oxlint, oxfmt                                        |
 | Deployment    | Vercel                                               |
 
 ## Getting Started
@@ -126,14 +126,13 @@ pnpm dev                     # http://localhost:3000
 
 ### Scripts
 
-| Script           | What it does                                |
-| ---------------- | ------------------------------------------- |
-| `pnpm dev`       | Start the dev server                        |
-| `pnpm build`     | Clear `.next` and build                     |
-| `pnpm start`     | Run the built app                           |
-| `pnpm fmt`       | Format the code                             |
-| `pnpm lint`      | Lint the code and apply fixes               |
-| `pnpm dead-code` | Find unused files, exports and dependencies |
+| Script       | What it does                  |
+| ------------ | ----------------------------- |
+| `pnpm dev`   | Start the dev server          |
+| `pnpm build` | Clear `.next` and build       |
+| `pnpm start` | Run the built app             |
+| `pnpm fmt`   | Format the code               |
+| `pnpm lint`  | Lint the code and apply fixes |
 
 ## API Integration
 
