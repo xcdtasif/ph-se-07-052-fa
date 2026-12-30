@@ -1,8 +1,8 @@
 # API Integration
 
-How the frontend talks to the [GridLine API](https://ph-se-07-043.vercel.app/api/v1), and which
+How the frontend talks to the [GridLine API](https://ph-se-07-052-ba.vercel.app/api/v1), and which
 component calls which endpoint. The backend's endpoints are documented in its
-[API Docs](https://github.com/xcdtasif/ph-se-07-043/tree/main/docs/api-docs). `API_URL` ends in
+[API Docs](https://github.com/xcdtasif/ph-se-07-052-ba/tree/main/docs/api-docs). `API_URL` ends in
 `/api/v1`, so the endpoints below leave it out.
 
 ## How Requests Are Made

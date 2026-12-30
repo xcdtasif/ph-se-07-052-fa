@@ -3,14 +3,14 @@
 Web app for GridLine, a power distribution company. Anyone can read their area's load shedding
 schedule and follow outages until the power is back. Customers request connections and report
 outages, technicians fix them, Zone Managers run their zone, and admins run the company and its
-hiring. Built with Next.js on the [GridLine API](https://github.com/xcdtasif/ph-se-07-043).
+hiring. Built with Next.js on the [GridLine API](https://github.com/xcdtasif/ph-se-07-052-ba).
 
 |                  |                                                              |
 | ---------------- | ------------------------------------------------------------ |
 | **Live app**     | <https://ph-se-07-052-fa.vercel.app>                         |
-| **Live API**     | <https://ph-se-07-043.vercel.app>                            |
+| **Live API**     | <https://ph-se-07-052-ba.vercel.app>                         |
 | **API docs**     | <https://documenter.getpostman.com/view/55697110/2sBYPwWWtk> |
-| **Backend repo** | <https://github.com/xcdtasif/ph-se-07-043>                   |
+| **Backend repo** | <https://github.com/xcdtasif/ph-se-07-052-ba>                |
 
 ## Demo Accounts
 
@@ -103,7 +103,7 @@ reached from the emailed link.
 ### Requirements
 
 - Node.js 24 and pnpm
-- The [GridLine API](https://github.com/xcdtasif/ph-se-07-043) running locally or its live URL
+- The [GridLine API](https://github.com/xcdtasif/ph-se-07-052-ba) running locally or its live URL
 
 ### Setup
 
