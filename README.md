@@ -8,7 +8,7 @@ hiring. Built with Next.js on the [GridLine API](https://github.com/xcdtasif/ph-
 |                  |                                                              |
 | ---------------- | ------------------------------------------------------------ |
 | **Live app**     | <https://ph-se-07-052-fa.vercel.app>                         |
-| **Live API**     | <https://ph-se-07-043.vercel.app/api/v1>                     |
+| **Live API**     | <https://ph-se-07-043.vercel.app>                            |
 | **API docs**     | <https://documenter.getpostman.com/view/55697110/2sBYPwWWtk> |
 | **Backend repo** | <https://github.com/xcdtasif/ph-se-07-043>                   |
 
