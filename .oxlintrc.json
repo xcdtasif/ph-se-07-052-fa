@@ -4,8 +4,16 @@
   "categories": {
     "correctness": "error"
   },
-  "rules": {},
   "env": {
     "builtin": true
+  },
+  "options": {
+    "typeAware": true,
+    "typeCheck": true
+  },
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-unsafe-assignment": "warn",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }]
   }
 }

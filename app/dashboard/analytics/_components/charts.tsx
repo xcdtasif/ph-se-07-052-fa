@@ -75,9 +75,9 @@ export function BarList({ rows, name }: { rows: BarRow[]; name: string }) {
           tickLine={false}
           axisLine={false}
           interval={0}
-          tick={({ y, payload }: { y?: string | number; payload?: { value?: unknown } }) => (
+          tick={({ y, payload }: { y?: string | number; payload?: { value?: string } }) => (
             <text x={0} y={Number(y)} dy={4} fontSize={13} fill="var(--foreground)">
-              {String(payload?.value ?? "")}
+              {payload?.value}
             </text>
           )}
         />

@@ -17,6 +17,7 @@ import {
 import { FieldGroup } from "@/components/ui/field"
 import { useServerSubmit } from "@/hooks/use-server-submit"
 import { dhakaDayOf, dhakaEndTimeOf, dhakaTimeOf } from "@/lib/dhaka"
+import { formText } from "@/lib/form"
 import type { Feeder, Schedule } from "@/lib/types"
 
 import {
@@ -84,7 +85,7 @@ function SlotForm({
 
     if (!state.success && state.fieldErrors?.start && window.success) {
       setClash({
-        feederId: slot?.feederId ?? formData.get("feederId")?.toString() ?? "",
+        feederId: slot?.feederId ?? formText(formData, "feederId"),
         startsAt: window.data.startsAt,
         endsAt: window.data.endsAt,
         exceptId: slot?.id,

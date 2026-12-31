@@ -38,6 +38,7 @@
     "@types/react-dom": "^19",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

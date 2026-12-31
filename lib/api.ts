@@ -33,7 +33,8 @@ export type ApiFailure = {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiFailure
 
-export type ApiFetchOptions = Omit<RequestInit, "body"> & {
+export type ApiFetchOptions = Omit<RequestInit, "body" | "headers"> & {
+  headers?: Record<string, string>
   // FormData is sent as multipart/form-data (e.g. a file upload); anything else as JSON
   body?: unknown
   // Sent as a Bearer token
