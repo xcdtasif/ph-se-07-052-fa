@@ -23,20 +23,20 @@ when the account isn't allowed (`403`, e.g. banned).
 
 ## Public
 
-| Feature                 | Route           | Component                                            | Action | Endpoint                                                                      |
-| ----------------------- | --------------- | ---------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
-| Navbar session          | every page      | `app/layout.tsx` via `getSession`                    | x      | `GET /users/me`                                                               |
-| What's off now          | `/`             | `right-now.tsx` via `getActiveOutages`               | x      | `GET /outages?status=…&limit=50`                                              |
-| Your area's status      | `/`             | `area-status.tsx`                                    | x      | `GET /areas?limit=100`, `GET /schedules?areaId=…&from=…&to=…`, `GET /outages` |
-| Open jobs               | `/`             | `app/page.tsx` via `getOpenJobPostings`              | x      | `GET /job-postings?status=OPEN&sortBy=deadline&sortOrder=asc&limit=50`        |
-| Employee hero, figures  | `/`             | `app/page.tsx`, `role-overviews.tsx`                 | x      | `GET /users/me`, `GET /zones`, then the role's overview calls below           |
-| Area schedule           | `/schedules`    | `app/schedules/page.tsx`                             | x      | `GET /areas?limit=100`, `GET /schedules?areaId=…` and `?zoneId=…&from=…&to=…` |
-| Outage list and filters | `/outages`      | `app/outages/page.tsx` via `getOutages`, `getZones`  | x      | `GET /outages?…`, `GET /zones`                                                |
-| Outage status           | `/outages/[id]` | `app/outages/[id]/page.tsx` via `getOutage`          | x      | `GET /outages/:id`                                                            |
-| Job list and filters    | `/jobs`         | `app/jobs/page.tsx` via `getJobPostings`, `getZones` | x      | `GET /job-postings?…`, `GET /zones`                                           |
-| Job details             | `/jobs/[id]`    | `app/jobs/[id]/page.tsx` via `getJobPosting`         | x      | `GET /job-postings/:id`                                                       |
-| Your application for it | `/jobs/[id]`    | `apply-action.tsx`                                   | x      | `GET /users/me`, `GET /applications/me?jobPostingId=…&limit=1`                |
-| Service fees            | `/services`     | `app/services/page.tsx` via `getServiceFees`         | x      | `GET /service-fees`                                                           |
+| Feature                 | Route           | Component                                                   | Action | Endpoint                                                                      |
+| ----------------------- | --------------- | ----------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| Navbar session          | every page      | `app/layout.tsx` via `getSession`                           | x      | `GET /users/me`                                                               |
+| What's off now          | `/`             | `right-now.tsx` via `getActiveOutages`                      | x      | `GET /outages?status=…&limit=50`                                              |
+| Your area's status      | `/`             | `area-status.tsx`                                           | x      | `GET /areas?limit=100`, `GET /schedules?areaId=…&from=…&to=…`, `GET /outages` |
+| Open jobs               | `/`             | `app/page.tsx` via `getOpenJobPostings`                     | x      | `GET /job-postings?status=OPEN&sortBy=deadline&sortOrder=asc&limit=50`        |
+| Employee hero, figures  | `/`             | `app/page.tsx`, `role-overviews.tsx`                        | x      | `GET /users/me`, `GET /zones`, then the role's overview calls below           |
+| Area schedule           | `/schedules`    | `app/schedules/page.tsx`                                    | x      | `GET /areas?limit=100`, `GET /schedules?areaId=…` and `?zoneId=…&from=…&to=…` |
+| Outage list and filters | `/outages`      | `app/outages/page.tsx` via `getOutages`, `getZones`         | x      | `GET /outages?…`, `GET /zones`                                                |
+| Outage status           | `/outages/[id]` | `app/outages/[id]/page.tsx` via `getOutage`                 | x      | `GET /outages/:id`                                                            |
+| Job list and filters    | `/jobs`         | `app/jobs/(list)/page.tsx` via `getJobPostings`, `getZones` | x      | `GET /job-postings?…`, `GET /zones`                                           |
+| Job details             | `/jobs/[id]`    | `app/jobs/[id]/(job)/page.tsx` via `getJobPosting`          | x      | `GET /job-postings/:id`                                                       |
+| Your application for it | `/jobs/[id]`    | `apply-action.tsx`                                          | x      | `GET /users/me`, `GET /applications/me?jobPostingId=…&limit=1`                |
+| Service fees            | `/services`     | `app/services/page.tsx` via `getServiceFees`                | x      | `GET /service-fees`                                                           |
 
 The fetchers live in `lib/`: `getOutage`, `getOutages` and `getActiveOutages` in `outages.ts`,
 `getJobPostings`, `getOpenJobPostings` and `getJobPosting` in `jobs.ts`, `getZones` and

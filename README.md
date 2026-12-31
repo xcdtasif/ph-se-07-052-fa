@@ -43,9 +43,9 @@ reached from the emailed link.
 
 - **Server Components by default.** Pages fetch on the server; `"use client"` is kept to forms,
   dialogs, filters and other interactive parts. With Cache Components on, each page's static
-  shell is sent at once and its data streams in behind a placeholder: a skeleton of the same size
-  where the layout is fixed, so nothing moves when it arrives, or a loading indicator where the
-  layout depends on the data.
+  shell is sent at once and its data streams in behind a skeleton shaped like what's coming: a table's
+  real header over rows of bars, a chart's card, a timeline's empty tracks. Most routes keep it
+  in their `loading.tsx`, which the page reuses as its own fallback.
 - **Session.** Logging in runs a server action that keeps the tokens in httpOnly cookies, so
   browser JavaScript never sees them. `proxy.ts` refreshes an expired access token, sends
   logged-out users to log in, and keeps each role to its own dashboard pages; the backend still
