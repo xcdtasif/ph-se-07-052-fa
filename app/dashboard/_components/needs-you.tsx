@@ -45,13 +45,17 @@ export function NeedsYou({ needs }: { needs: Need[] }) {
   )
 }
 
-// How many lines there'll be isn't known, so it holds the place of one, the fewest there can be
-export function NeedsYouSkeleton() {
+// `lines` is how many the viewer's role usually has, as the real number isn't known yet
+export function NeedsYouSkeleton({ lines = 1 }: { lines?: number }) {
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold tracking-tight">Needs you</h2>
-      <div className="bg-card rounded-xl border px-4 py-3">
-        <SkeletonText className="w-56 text-sm" />
+      <div className="bg-card divide-y rounded-xl border">
+        {Array.from({ length: lines }, (_, line) => (
+          <div key={line} className="px-4 py-3">
+            <SkeletonText className="w-56 text-sm" />
+          </div>
+        ))}
       </div>
     </div>
   )

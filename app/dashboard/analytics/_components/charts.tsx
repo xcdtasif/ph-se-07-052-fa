@@ -101,11 +101,18 @@ const shortDay = (date: string) => formatDate(date).replace(/ \d{4}$/, "")
 const outagesConfig = { outages: { label: "Outages", color: BAR_COLOR } } satisfies ChartConfig
 
 // Outages confirmed each day, a column per day, empty days included
-export function DailyChart({ days }: { days: { date: string; outages: number }[] }) {
+export function DailyChart({
+  days,
+  empty = "No outages were confirmed on these days.",
+}: {
+  days: { date: string; outages: number }[]
+  // Said in the chart's place, at its height, when no day has any
+  empty?: string
+}) {
   if (days.every(({ outages }) => outages === 0)) {
     return (
-      <p className="text-muted-foreground py-10 text-center text-sm">
-        No outages were confirmed on these days.
+      <p className="text-muted-foreground flex h-56 items-center justify-center text-center text-sm">
+        {empty}
       </p>
     )
   }

@@ -6,6 +6,7 @@ import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
 import type { EmployeeRole } from "@/lib/types"
 
+import { OutageChartSkeleton } from "./outage-chart"
 import { TodaySkeleton } from "./today-timeline"
 
 export const primaryButton = buttonVariants({ size: "lg" })
@@ -48,8 +49,8 @@ const PHONE_LINES: Record<EmployeeRole | "CUSTOMER" | "VISITOR", { title: number
     ADMIN: { title: 2, text: 3 },
   }
 
-// The hero while it loads: everyone but a visitor has the small line above the title. Under it,
-// everyone but an employee has today's load shedding
+// The hero while it loads: everyone but a visitor has the small line above the title. Under it, an
+// employee has their outages chart, anyone else today's load shedding
 export function HeroSkeleton({ viewer = "VISITOR" }: { viewer?: keyof typeof PHONE_LINES }) {
   const { title, text } = PHONE_LINES[viewer]
 
@@ -71,8 +72,10 @@ export function HeroSkeleton({ viewer = "VISITOR" }: { viewer?: keyof typeof PHO
           <SkeletonButton label="Get connected" size="lg" />
         </div>
       </LoadingArea>
-      {(viewer === "VISITOR" || viewer === "CUSTOMER") && (
+      {viewer === "VISITOR" || viewer === "CUSTOMER" ? (
         <TodaySkeleton area={viewer === "CUSTOMER"} />
+      ) : (
+        <OutageChartSkeleton role={viewer} />
       )}
     </div>
   )

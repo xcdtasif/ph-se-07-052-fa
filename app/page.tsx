@@ -20,6 +20,7 @@ import type { EmployeeRole } from "@/lib/types"
 
 import { AreaStatus } from "./_components/area-status"
 import { HeroFrame, HeroSkeleton, outlineButton, primaryButton } from "./_components/hero"
+import { OutageChart, OutageChartSkeleton } from "./_components/outage-chart"
 import { ActiveOutagesSkeleton, RightNow } from "./_components/right-now"
 import { TodaySkeleton, ZonesToday } from "./_components/today-timeline"
 
@@ -81,9 +82,9 @@ const PITCH =
 
 /*
 The hero for whoever is looking. A connected customer sees the power in their area; an employee
-sees what their role's day is about, with their queue and their dashboard (they can't apply);
-anyone else checks their area's load shedding or gets connected, over today's in every zone. Reads
-the session, so it sits inside <Suspense>
+sees what their role's day is about, with their queue and their dashboard (they can't apply), over
+their last two weeks of outages; anyone else checks their area's load shedding or gets connected,
+over today's in every zone. Reads the session, so it sits inside <Suspense>
 */
 async function Hero() {
   const me = await getCurrentUser()
@@ -97,18 +98,23 @@ async function Hero() {
     const hero = EMPLOYEE_HEROES[role](zone ?? "your zone")
 
     return (
-      <HeroFrame
-        eyebrow={zone ? `${ROLE_LABELS[role]} · ${zone}` : ROLE_LABELS[role]}
-        title={hero.title}
-        text={hero.text}
-      >
-        <Link href={action.href} className={primaryButton}>
-          {action.label}
-        </Link>
-        <Link href="/dashboard" className={outlineButton}>
-          Open dashboard
-        </Link>
-      </HeroFrame>
+      <div>
+        <HeroFrame
+          eyebrow={zone ? `${ROLE_LABELS[role]} · ${zone}` : ROLE_LABELS[role]}
+          title={hero.title}
+          text={hero.text}
+        >
+          <Link href={action.href} className={primaryButton}>
+            {action.label}
+          </Link>
+          <Link href="/dashboard" className={outlineButton}>
+            Open dashboard
+          </Link>
+        </HeroFrame>
+        <Suspense fallback={<OutageChartSkeleton role={role} />}>
+          <OutageChart role={role} />
+        </Suspense>
+      </div>
     )
   }
 
@@ -133,13 +139,19 @@ async function Hero() {
   )
 }
 
+// Who's looking, by the token's cookie: known before the API answers, so only skeletons go by it
+const getViewer = async () => {
+  const token = (await cookies()).get("accessToken")?.value
+
+  return token ? (tokenRole(token) ?? "CUSTOMER") : "VISITOR"
+}
+
 /*
-Shows the viewer's own hero shape while the user loads, by the role in the token's cookie. A customer
-with no connection yet, who gets the visitor's hero, is the one it gets wrong
+Shows the viewer's own hero shape while the user loads. A customer with no connection yet, who gets
+the visitor's hero, is the one it gets wrong
 */
 async function HeroShape() {
-  const token = (await cookies()).get("accessToken")?.value
-  const viewer = token ? (tokenRole(token) ?? "CUSTOMER") : "VISITOR"
+  const viewer = await getViewer()
 
   return (
     <Suspense fallback={<HeroSkeleton viewer={viewer} />}>
@@ -207,6 +219,28 @@ function BelowHeroSkeleton() {
   )
 }
 
+// The same for what's below: an employee's own cards, or the outages everyone else gets
+async function BelowHeroShape() {
+  const viewer = await getViewer()
+
+  return (
+    <Suspense
+      fallback={
+        viewer === "VISITOR" || viewer === "CUSTOMER" ? (
+          <BelowHeroSkeleton />
+        ) : (
+          <div className="flex flex-col gap-6">
+            <h2 className="text-2xl font-semibold tracking-tight">{WORK_TITLES[viewer]}</h2>
+            <RoleOverviewSkeleton role={viewer} />
+          </div>
+        )
+      }
+    >
+      <BelowHero />
+    </Suspense>
+  )
+}
+
 export default function HomePage() {
   return (
     <div className="flex flex-col gap-16">
@@ -216,7 +250,7 @@ export default function HomePage() {
 
       {/* Who's looking decides what's here (a visitor's outages and jobs, or an employee's figures) */}
       <Suspense fallback={<BelowHeroSkeleton />}>
-        <BelowHero />
+        <BelowHeroShape />
       </Suspense>
     </div>
   )
