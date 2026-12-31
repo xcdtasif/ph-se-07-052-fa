@@ -4,6 +4,7 @@ import { LoadingArea } from "@/components/shared/loading-area"
 import { SkeletonButton } from "@/components/shared/skeleton-button"
 import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
+import type { EmployeeRole } from "@/lib/types"
 
 export const primaryButton = buttonVariants({ size: "lg" })
 export const outlineButton = buttonVariants({ variant: "outline", size: "lg" })
@@ -21,7 +22,7 @@ export function HeroFrame({
   children: ReactNode
 }) {
   return (
-    <section className="flex flex-col items-center gap-4 py-12 text-center sm:py-20">
+    <section className="flex flex-col items-center gap-4 py-12 text-center sm:pt-20 sm:pb-10">
       {eyebrow && (
         <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           {eyebrow}
@@ -34,18 +35,31 @@ export function HeroFrame({
   )
 }
 
-// Whoever is looking, the hero is a title, a sentence and two buttons; on a phone the title takes two
-// lines and the sentence three
-export function HeroSkeleton() {
+// How many lines each viewer's title and sentence take on a phone. From sm the title is one line, and
+// the sentence two, or one for a customer
+const PHONE_LINES: Record<EmployeeRole | "CUSTOMER" | "VISITOR", { title: number; text: number }> =
+  {
+    VISITOR: { title: 2, text: 3 },
+    CUSTOMER: { title: 2, text: 1 },
+    TECHNICIAN: { title: 2, text: 2 },
+    ZONE_MANAGER: { title: 1, text: 2 },
+    ADMIN: { title: 2, text: 3 },
+  }
+
+// The hero while it loads; everyone but a visitor has the small line above the title
+export function HeroSkeleton({ viewer = "VISITOR" }: { viewer?: keyof typeof PHONE_LINES }) {
+  const { title, text } = PHONE_LINES[viewer]
+
   return (
-    <LoadingArea className="flex flex-col items-center gap-4 py-12 sm:py-20">
+    <LoadingArea className="flex flex-col items-center gap-4 py-12 sm:pt-20 sm:pb-10">
+      {viewer !== "VISITOR" && <SkeletonText className="w-20 text-xs" />}
       <div className="flex w-full flex-col items-center text-4xl sm:text-5xl">
         <SkeletonText className="w-4/5 max-w-2xl" />
-        <SkeletonText className="w-3/5 sm:hidden" />
+        {title > 1 && <SkeletonText className="w-3/5 sm:hidden" />}
       </div>
       <div className="flex w-full max-w-xl flex-col items-center text-lg">
-        <SkeletonText className="w-full" />
-        <SkeletonText className="w-11/12 sm:hidden" />
+        {text > 1 && <SkeletonText className="w-full" />}
+        {text > 2 && <SkeletonText className="w-11/12 sm:hidden" />}
         <SkeletonText className="w-2/3" />
       </div>
       <div className="flex flex-wrap justify-center gap-3">

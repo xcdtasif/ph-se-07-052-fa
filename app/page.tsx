@@ -1,4 +1,5 @@
 import { Briefcase } from "lucide-react"
+import { cookies } from "next/headers"
 import Link from "next/link"
 import { Suspense } from "react"
 
@@ -8,6 +9,7 @@ import { EmptyState } from "@/components/shared/empty-state"
 import { JobGrid, JobGridSkeleton } from "@/components/shared/job-grid"
 import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
+import { tokenRole } from "@/lib/auth-cookies"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { assignedHref, zoneReportsHref } from "@/lib/dashboard"
 import { getZones } from "@/lib/grid"
@@ -125,6 +127,21 @@ async function Hero() {
 }
 
 /*
+Shows the viewer's own hero shape while the user loads, by the role in the token's cookie. A customer
+with no connection yet, who gets the visitor's hero, is the one it gets wrong
+*/
+async function HeroShape() {
+  const token = (await cookies()).get("accessToken")?.value
+  const viewer = token ? (tokenRole(token) ?? "CUSTOMER") : "VISITOR"
+
+  return (
+    <Suspense fallback={<HeroSkeleton viewer={viewer} />}>
+      <Hero />
+    </Suspense>
+  )
+}
+
+/*
 Below the hero: an employee's figures for their role, the ones on their dashboard, each opening
 its list. Anyone else gets the outages open right now, then the jobs closing soon (jobs aren't for
 employees, whose job pages send them to their dashboard)
@@ -186,9 +203,8 @@ function BelowHeroSkeleton() {
 export default function HomePage() {
   return (
     <div className="flex flex-col gap-16">
-      {/* The hero's words differ by who's looking, but not its shape */}
       <Suspense fallback={<HeroSkeleton />}>
-        <Hero />
+        <HeroShape />
       </Suspense>
 
       {/* Who's looking decides what's here (a visitor's outages and jobs, or an employee's figures) */}
