@@ -12,7 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { Area } from "@/lib/types"
-import { cn } from "@/lib/utils"
 
 type AreaPickerProps = {
   areas: Area[]
@@ -50,8 +49,8 @@ export function AreaPicker({ areas, onZoneChange, children, centered }: AreaPick
             onZoneChange()
           }}
         >
-          <SelectTrigger className={cn("w-full", centered && "justify-center")}>
-            <SelectValue placeholder="Choose a zone" className={cn(centered && "flex-none")} />
+          <SelectTrigger centered={centered} className="w-full">
+            <SelectValue placeholder="Choose a zone" />
           </SelectTrigger>
           <SelectContent>
             {zones.map((zone) => (

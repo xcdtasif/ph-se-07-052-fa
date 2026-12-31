@@ -330,11 +330,8 @@ function SelectField({
         }}
         onOpenChange={(open) => !open && field.handleBlur()}
       >
-        <SelectTrigger
-          className={cn("w-full", centered && "justify-center")}
-          aria-invalid={Boolean(errors)}
-        >
-          <SelectValue placeholder={placeholder} className={cn(centered && "flex-none")} />
+        <SelectTrigger centered={centered} className="w-full" aria-invalid={Boolean(errors)}>
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
