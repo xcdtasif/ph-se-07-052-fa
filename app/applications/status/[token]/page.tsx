@@ -176,7 +176,7 @@ export default function ApplicationStatusPage({
   searchParams,
 }: PageProps<"/applications/status/[token]">) {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <PageHeader title="Your application" />
       <Suspense fallback={<ApplicationSkeleton />}>
         <ApplicationStatus params={params} searchParams={searchParams} />

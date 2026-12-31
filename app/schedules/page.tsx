@@ -93,7 +93,7 @@ function TodayByZoneSkeleton({ areas }: { areas: Area[] }) {
     <LoadingArea className="flex flex-col gap-6">
       <SkeletonText className="w-44" />
       {zones.map((zone, index) => (
-        <section key={zone.id} className="flex flex-col gap-2">
+        <section key={zone.id} className="flex flex-col gap-3">
           <h3 className="text-sm font-medium">{zone.name}</h3>
           <SlotTimelineSkeleton
             labels={zone.feeders.map((feeder) => ({ key: feeder.id, label: feederLabel(feeder) }))}
@@ -124,7 +124,7 @@ function AreaScheduleSkeleton() {
       <SlotTimelineSkeleton count={WEEK_DAYS} />
       <div className="flex flex-col gap-6 md:hidden">
         {Array.from({ length: WEEK_DAYS }, (_, day) => (
-          <div key={day} className="flex flex-col gap-2">
+          <div key={day} className="flex flex-col gap-3">
             <SkeletonText className="w-36" />
             <SlotListSkeleton />
           </div>
@@ -159,7 +159,7 @@ async function TodayByZone({ areas }: { areas: Area[] }) {
         const slots = result.success ? result.data.slots : []
 
         return (
-          <section key={zone.id} aria-label={zone.name} className="flex flex-col gap-2">
+          <section key={zone.id} aria-label={zone.name} className="flex flex-col gap-3">
             <h3 className="text-sm font-medium">{zone.name}</h3>
             <SlotTimeline
               className="hidden md:flex"
@@ -238,7 +238,7 @@ async function AreaSchedule({ area }: { area: Area }) {
           const slots = result.data.slots.filter((slot) => dhakaDayOf(slot.startsAt) === day)
 
           return (
-            <section key={day} aria-label={formatDay(day)} className="flex flex-col gap-2">
+            <section key={day} aria-label={formatDay(day)} className="flex flex-col gap-3">
               <h2 className="font-medium">{dayLabel(day)}</h2>
               {slots.length === 0 ? (
                 <p className="text-muted-foreground bg-card rounded-xl border px-4 py-3 text-sm">

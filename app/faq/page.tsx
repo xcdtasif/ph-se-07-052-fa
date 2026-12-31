@@ -147,7 +147,7 @@ export default function FaqPage() {
         </p>
       </div>
       {GROUPS.map(({ title, questions }) => (
-        <section key={title} aria-label={title} className="flex flex-col gap-3">
+        <section key={title} aria-label={title} className="flex flex-col gap-4">
           <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
           <div className="bg-card divide-y overflow-hidden rounded-xl border">
             {questions.map(({ q, a }) => (

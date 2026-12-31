@@ -7,7 +7,7 @@ On the way to a job until its shell arrives: the back link, then the skeleton it
 */
 export default function JobLoading() {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <PageHeader back={{ href: "/jobs", label: "All jobs" }} />
       <JobSkeleton />
     </div>

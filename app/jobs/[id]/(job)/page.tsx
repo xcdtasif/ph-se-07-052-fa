@@ -85,7 +85,7 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
       </aside>
 
       <section aria-labelledby="description-heading" className="flex flex-col gap-2">
-        <h2 id="description-heading" className="text-lg font-semibold">
+        <h2 id="description-heading" className="text-lg font-semibold tracking-tight">
           About the job
         </h2>
         <p className="text-muted-foreground whitespace-pre-line">{posting.description}</p>
@@ -96,7 +96,7 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
 
 export default function JobPage({ params }: PageProps<"/jobs/[id]">) {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <PageHeader back={{ href: "/jobs", label: "All jobs" }} />
       <Suspense fallback={<JobSkeleton />}>
         <JobDetails params={params} />

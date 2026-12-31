@@ -91,7 +91,7 @@ export function PostingForm({ zones, posting }: { zones: Zone[]; posting?: JobPo
 
         {/* Side by side from sm, so their errors share one row under them there */}
         <div className="flex flex-col gap-2">
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
             {/* A Zone Manager posting has one vacancy, so choosing that role sets it */}
             <form.AppField
               name="role"
@@ -141,7 +141,7 @@ export function PostingForm({ zones, posting }: { zones: Zone[]; posting?: JobPo
 
         {/* Two to a row from sm, so their errors share one row under them there */}
         <div className="flex flex-col gap-2">
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
             <form.AppField name="vacancies">
               {(field) => (
                 <field.TextField
@@ -187,7 +187,7 @@ export function PostingForm({ zones, posting }: { zones: Zone[]; posting?: JobPo
 
         {/* The last day, and beside it the status when editing (a new posting opens) */}
         <div className="flex flex-col gap-2">
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
             <form.AppField name="deadline">
               {(field) => (
                 <field.DateField

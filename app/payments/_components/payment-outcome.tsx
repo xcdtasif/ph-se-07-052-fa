@@ -22,7 +22,7 @@ export function PaymentOutcome({
     <Card>
       <CardContent className="flex flex-col items-center gap-4 pt-4 text-center">
         <Icon className={cn("size-10", iconClassName)} aria-hidden="true" />
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         {children}
         <div className="divider-dashed flex w-full justify-center pt-4">{action}</div>
       </CardContent>

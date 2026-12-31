@@ -23,15 +23,15 @@ export function PostingFormSkeleton({ editing = false }: { editing?: boolean }) 
       <div className="flex flex-col gap-5">
         <FieldSkeleton label="w-10" />
         <FieldSkeleton label="w-24" tall />
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
           <FieldSkeleton label="w-10" />
           <FieldSkeleton label="w-10" />
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
           <FieldSkeleton label="w-20" />
           <FieldSkeleton label="w-36" />
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
           <FieldSkeleton label="w-28" />
           {editing && <FieldSkeleton label="w-12" />}
         </div>

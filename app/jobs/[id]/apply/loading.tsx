@@ -7,7 +7,7 @@ step's skeleton
 */
 export default function ApplyLoading() {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <div className="h-8" />
       <ApplySkeleton />
     </div>

@@ -18,7 +18,7 @@ export function ErrorFrame({
 }) {
   return (
     <div role="alert" className="empty-state flex flex-col items-center gap-4">
-      <Heading className="text-lg font-semibold">{title}</Heading>
+      <Heading className="text-lg font-semibold tracking-tight">{title}</Heading>
       {children}
     </div>
   )

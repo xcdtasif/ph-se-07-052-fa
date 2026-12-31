@@ -93,7 +93,7 @@ async function ApplyContent({ params }: Pick<PageProps<"/jobs/[id]/apply">, "par
 
 export default function ApplyPage({ params }: PageProps<"/jobs/[id]/apply">) {
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <Suspense fallback={<div className="h-8" />}>
         <BackToJob params={params} />
       </Suspense>

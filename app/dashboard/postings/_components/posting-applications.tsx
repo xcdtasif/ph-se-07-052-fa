@@ -104,7 +104,7 @@ export async function PostingSummary({ postingId }: { postingId: string }) {
 
   return (
     <div className="flex flex-col gap-1">
-      <h2 className="text-lg font-medium">{title}</h2>
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       <p className="text-muted-foreground text-sm">
         {ROLE_LABELS[role]} in {zone.name} · {vacancies} {vacancies === 1 ? "vacancy" : "vacancies"}
         {filled !== null && `, ${filled} filled`}
