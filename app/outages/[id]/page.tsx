@@ -145,36 +145,34 @@ async function OutageDetails({ params }: Pick<PageProps<"/outages/[id]">, "param
         <DetailList rows={details} />
       </aside>
 
-      <div className="flex flex-col gap-8">
-        <section aria-labelledby="areas-heading" className="flex flex-col gap-4">
-          <h2 id="areas-heading" className="text-lg font-semibold">
-            Affected areas
-          </h2>
-          <Card className="py-0">
-            <ul className="divide-y">
-              {outage.areas.map((area) => (
-                <li key={area.id} className="flex justify-between gap-4 px-4 py-3 text-sm">
-                  <span>{area.name}</span>
-                  <span className="text-muted-foreground text-right">
-                    {area.feeder.name} ({area.feeder.code})
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
+      <section aria-labelledby="areas-heading" className="flex flex-col gap-4">
+        <h2 id="areas-heading" className="text-lg font-semibold tracking-tight">
+          Affected areas
+        </h2>
+        <Card className="py-0">
+          <ul className="divide-y">
+            {outage.areas.map((area) => (
+              <li key={area.id} className="flex justify-between gap-4 px-4 py-3 text-sm">
+                <span>{area.name}</span>
+                <span className="text-muted-foreground text-right">
+                  {area.feeder.name} ({area.feeder.code})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </section>
 
-        <section aria-labelledby="progress-heading" className="flex flex-col gap-4">
-          <h2 id="progress-heading" className="text-lg font-semibold">
-            Progress
-          </h2>
-          <Card>
-            <CardContent>
-              <Progress outage={outage} />
-            </CardContent>
-          </Card>
-        </section>
-      </div>
+      <section aria-labelledby="progress-heading" className="flex flex-col gap-4">
+        <h2 id="progress-heading" className="text-lg font-semibold tracking-tight">
+          Progress
+        </h2>
+        <Card>
+          <CardContent>
+            <Progress outage={outage} />
+          </CardContent>
+        </Card>
+      </section>
     </div>
   )
 }
@@ -182,34 +180,32 @@ async function OutageDetails({ params }: Pick<PageProps<"/outages/[id]">, "param
 function OutageSkeleton() {
   return (
     <LoadingArea className={COLUMN_CLASS}>
-      <TitleSkeleton />
+      <TitleSkeleton line="w-4/5" />
       <DetailListSkeleton count={4} />
-      <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-4">
-          <SkeletonText className="w-32 text-lg" />
-          <Card className="gap-0 divide-y py-0">
-            {[0, 1].map((row) => (
-              <div key={row} className="flex justify-between gap-4 px-4 py-3 text-sm">
-                <SkeletonText className="w-36" />
-                <SkeletonText className="w-32" />
+      <div className="flex flex-col gap-4">
+        <SkeletonText className="w-32 text-lg" />
+        <Card className="gap-0 divide-y py-0">
+          {[0, 1].map((row) => (
+            <div key={row} className="flex justify-between gap-4 px-4 py-3 text-sm">
+              <SkeletonText className="w-36" />
+              <SkeletonText className="w-32" />
+            </div>
+          ))}
+        </Card>
+      </div>
+      <div className="flex flex-col gap-4">
+        <SkeletonText className="w-20 text-lg" />
+        <Card>
+          <CardContent className="grid grid-cols-4 gap-1 sm:gap-2">
+            {STEPS.map(({ label }) => (
+              <div key={label} className="flex flex-col items-center gap-2">
+                <span className="skeleton h-1.5 w-full rounded-full" />
+                <SkeletonText className="w-4/5 text-sm" />
+                <SkeletonText className="w-3/5 text-xs" />
               </div>
             ))}
-          </Card>
-        </div>
-        <div className="flex flex-col gap-4">
-          <SkeletonText className="w-20 text-lg" />
-          <Card>
-            <CardContent className="grid grid-cols-4 gap-1 sm:gap-2">
-              {STEPS.map(({ label }) => (
-                <div key={label} className="flex flex-col items-center gap-2">
-                  <span className="skeleton h-1.5 w-full rounded-full" />
-                  <SkeletonText className="w-4/5 text-sm" />
-                  <SkeletonText className="w-3/5 text-xs" />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </LoadingArea>
   )
