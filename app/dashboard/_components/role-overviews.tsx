@@ -556,24 +556,13 @@ export async function RoleOverview({ user, role }: { user: User; role: Dashboard
   )
 }
 
-/*
-How many lines Needs you holds a place for: all four of a Zone Manager's, whose queues are rarely
-empty; an admin only ever has one, and a technician has one job at a time
-*/
-const NEED_LINES: Record<DashboardRole, number> = {
-  PERSONAL: 1,
-  TECHNICIAN: 1,
-  ZONE_MANAGER: 4,
-  ADMIN: 1,
-}
-
 // The role's own cards, their figures still loading; without the user yet, all the role can have
 export function RoleOverviewSkeleton({ user, role }: { user?: User; role: DashboardRole }) {
   const sections = user ? sectionsOf(user, role) : SECTIONS[role]
 
   return (
     <LoadingArea className="flex flex-col gap-10">
-      <NeedsYouSkeleton lines={NEED_LINES[role]} />
+      <NeedsYouSkeleton />
       <StatSections
         sections={sections}
         values={skeletonValues(sections.flatMap(({ stats }) => stats))}
