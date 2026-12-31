@@ -17,14 +17,13 @@ hiring. Built with Next.js on the [GridLine API](https://github.com/xcdtasif/ph-
 The login page has a one-click button for each role, which logs in and opens that role's
 dashboard. Each account has seeded data for every feature of its role.
 
-| Role         | Email                       | Try first                                     |
-| ------------ | --------------------------- | --------------------------------------------- |
-| Customer     | `customer01@example.com`    | Report an outage, then follow its status      |
-| Technician   | `technician01@example.com`  | Start and restore an assigned outage          |
-| Zone Manager | `zonemanager01@example.com` | Confirm a pending report, assign a technician |
-| Admin        | `admin01@example.com`       | Analytics, then ban a user or review hiring   |
+| Role         | Try first                                     |
+| ------------ | --------------------------------------------- |
+| Customer     | Report an outage, then follow its status      |
+| Technician   | Start and restore an assigned outage          |
+| Zone Manager | Confirm a pending report, assign a technician |
+| Admin        | Analytics, then ban a user or review hiring   |
 
-The sample accounts share the password `1a2s3d4f`. The admin's password is in the submission.
 Card payments run in Stripe test mode: use `4242 4242 4242 4242` with any future date and CVC.
 
 ## Pages
