@@ -25,10 +25,16 @@ export function Navbar() {
           </Suspense>
         </div>
         <div className="hidden items-center gap-2 justify-self-end lg:flex">
-          {/* The buttons differ by session too: an empty place at their height until it loads */}
-          <Suspense fallback={<div className="h-8" aria-hidden="true" />}>
-            <NavbarAccount />
-          </Suspense>
+          <ThemeToggle />
+          {/*
+          The buttons differ by session too, so their place stays empty until it loads, as wide as
+          Log in and Sign up. The buttons keep their own width
+          */}
+          <div className="flex gap-2">
+            <Suspense fallback={<div className="h-8 w-35" aria-hidden="true" />}>
+              <NavbarAccount />
+            </Suspense>
+          </div>
         </div>
         {/* The menu button's placeholder is its own size, so the toggle needn't wait for it */}
         <div className="ml-auto flex items-center gap-2 lg:hidden">

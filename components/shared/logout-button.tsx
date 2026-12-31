@@ -59,11 +59,15 @@ export function LogoutDialog({ open, onOpenChange, trigger }: LogoutDialogProps)
   )
 }
 
-// The navbar's primary Log out button, opening the dialog
+// The navbar's Log out button, opening the dialog
 export function LogoutButton({ className }: { className?: string }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <LogoutDialog open={open} onOpenChange={setOpen} trigger={<Button className={className} />} />
+    <LogoutDialog
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button variant="outline" className={className} />}
+    />
   )
 }

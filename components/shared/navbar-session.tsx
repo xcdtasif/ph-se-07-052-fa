@@ -8,7 +8,6 @@ import { AuthLink } from "./auth-link"
 import { LogoutButton } from "./logout-button"
 import { NavLink } from "./nav-link"
 import { useSession } from "./session-provider"
-import { ThemeToggle } from "./theme-toggle"
 
 // Desktop: Schedules, Outages, Jobs (not for employees, who can't apply), then Dashboard once logged in
 export function NavbarLinks() {
@@ -36,29 +35,24 @@ export function NavbarLinks() {
   )
 }
 
-/*
-Desktop: the theme toggle, then Account and Log out, or Sign up and Log in. The toggle waits with
-the buttons, so it appears where it stays instead of moving once they replace their placeholder
-*/
+// Desktop: Log out and Account, or Log in and Sign up
 export function NavbarAccount() {
   const session = useSession()
 
   return session ? (
     <>
-      <ThemeToggle />
-      <Link href="/account" className={buttonVariants({ variant: "outline" })}>
+      <LogoutButton />
+      <Link href="/account" className={buttonVariants()}>
         Account
       </Link>
-      <LogoutButton />
     </>
   ) : (
     <>
-      <ThemeToggle />
-      <AuthLink href="/signup" className={buttonVariants({ variant: "outline" })}>
-        Sign up
-      </AuthLink>
-      <AuthLink href="/login" className={buttonVariants()}>
+      <AuthLink href="/login" className={buttonVariants({ variant: "outline" })}>
         Log in
+      </AuthLink>
+      <AuthLink href="/signup" className={buttonVariants()}>
+        Sign up
       </AuthLink>
     </>
   )

@@ -7,23 +7,24 @@ import { Suspense, type ReactNode } from "react"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import { ActiveDot } from "./active-dot"
-
 type NavLinkProps = {
   href: string
   className?: string
   children: ReactNode
 }
 
+// The current link is in the text colour, the others grey
 function NavLinkBase({ href, className, children, active }: NavLinkProps & { active: boolean }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={buttonVariants({ variant: "ghost", className: cn("relative", className) })}
+      className={buttonVariants({
+        variant: "ghost",
+        className: cn("font-semibold", !active && "text-muted-foreground", className),
+      })}
     >
       {children}
-      {active && <ActiveDot />}
     </Link>
   )
 }

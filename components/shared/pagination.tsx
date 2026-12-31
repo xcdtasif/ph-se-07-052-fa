@@ -4,7 +4,6 @@ import type { ReactNode } from "react"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import { ActiveDot } from "./active-dot"
 import { ScrollLink, ScrollOnArrival } from "./scroll-link"
 
 // Page numbers shown at once; an odd count keeps the current page in the middle
@@ -23,13 +22,14 @@ type PaginationProps = {
 const linkClass = buttonVariants({
   variant: "ghost",
   size: "icon-sm",
-  className: "relative text-sm",
+  className: "text-sm font-semibold",
 })
 
 /*
-< 3 4 5 6 7 >, the current page centred when there are pages on both sides, marked
-with a dot. Each link prefetches its page (prefetch={true} resolves the URL's
-searchParams ahead of the click), so cached pages swap in without a skeleton.
+< 3 4 5 6 7 >, the current page centred when there are pages on both sides, in
+the text colour and the others grey. Each link prefetches its page (prefetch={true}
+resolves the URL's searchParams ahead of the click), so cached pages swap in without a
+skeleton.
 */
 export function Pagination({
   page,
@@ -71,10 +71,9 @@ export function Pagination({
           scrollTo={scrollTo}
           aria-label={`Page ${target}`}
           aria-current={target === page ? "page" : undefined}
-          className={linkClass}
+          className={cn(linkClass, target !== page && "text-muted-foreground")}
         >
           {target}
-          {target === page && <ActiveDot />}
         </ScrollLink>
       ))}
       {stepLink(page + 1, "Next page", <ChevronRight aria-hidden="true" />)}
