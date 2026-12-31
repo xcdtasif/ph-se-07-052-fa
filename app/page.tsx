@@ -21,6 +21,7 @@ import type { EmployeeRole } from "@/lib/types"
 import { AreaStatus } from "./_components/area-status"
 import { HeroFrame, HeroSkeleton, outlineButton, primaryButton } from "./_components/hero"
 import { ActiveOutagesSkeleton, RightNow } from "./_components/right-now"
+import { TodaySkeleton, ZonesToday } from "./_components/today-timeline"
 
 const FEATURED_COUNT = 3
 
@@ -81,7 +82,8 @@ const PITCH =
 /*
 The hero for whoever is looking. A connected customer sees the power in their area; an employee
 sees what their role's day is about, with their queue and their dashboard (they can't apply);
-anyone else checks their area's load shedding or gets connected. Reads the session, so it sits inside <Suspense>
+anyone else checks their area's load shedding or gets connected, over today's in every zone. Reads
+the session, so it sits inside <Suspense>
 */
 async function Hero() {
   const me = await getCurrentUser()
@@ -115,14 +117,19 @@ async function Hero() {
   }
 
   return (
-    <HeroFrame title={TAGLINE} text={PITCH}>
-      <Link href="/schedules" className={primaryButton}>
-        Check your area
-      </Link>
-      <Link href={CONNECTION_HREF} className={outlineButton}>
-        Get connected
-      </Link>
-    </HeroFrame>
+    <div>
+      <HeroFrame title={TAGLINE} text={PITCH}>
+        <Link href="/schedules" className={primaryButton}>
+          Check your area
+        </Link>
+        <Link href={CONNECTION_HREF} className={outlineButton}>
+          Get connected
+        </Link>
+      </HeroFrame>
+      <Suspense fallback={<TodaySkeleton />}>
+        <ZonesToday />
+      </Suspense>
+    </div>
   )
 }
 

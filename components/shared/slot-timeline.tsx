@@ -25,7 +25,7 @@ const DAY_MINUTES = 24 * 60
 const HOUR_MARKS = [0, 3, 6, 9, 12, 15, 18, 21, 24]
 
 // A day's track: a faint bar with a line every 3 hours
-const TRACK =
+export const TRACK =
   "bg-muted/50 relative h-9 rounded-md bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px)] bg-size-[12.5%_100%]"
 
 const STATUS_LABELS: Record<SlotStatus, string> = {
@@ -66,7 +66,7 @@ The slots on a day's track, each cut to the day: an overnight slot shows up to m
 first day and from midnight on the next. Cancelled ones first, so a slot that took a cancelled
 one's place draws over it
 */
-const blocksOn = (day: string, slots: TimelineSlot[]): TimelineBlock[] =>
+export const blocksOn = (day: string, slots: TimelineSlot[]): TimelineBlock[] =>
   slots
     .map((slot) => ({
       slot,
@@ -120,8 +120,8 @@ function ReadOnlyBlock({ block }: { block: TimelineBlock }) {
   )
 }
 
-// The hour labels over the tracks, every 3 hours, the first and last kept inside the row
-function HourAxis() {
+// The hour labels for the tracks, every 3 hours (6 on a phone), the first and last kept inside the row
+export function HourAxis() {
   return (
     <div aria-hidden="true" className="text-muted-foreground relative h-4 text-xs tabular-nums">
       {HOUR_MARKS.map((hour) => (
@@ -129,6 +129,7 @@ function HourAxis() {
           key={hour}
           className={cn(
             "absolute",
+            hour % 6 !== 0 && "max-sm:hidden",
             hour === 0 ? "left-0" : hour === 24 ? "right-0" : "-translate-x-1/2",
           )}
           style={hour > 0 && hour < 24 ? { left: `${(hour / 24) * 100}%` } : undefined}
@@ -140,11 +141,15 @@ function HourAxis() {
   )
 }
 
-// The three looks: under a timeline, or once for a page of them
-export function SlotLegend() {
+// What each look means: under a timeline, or once for a page of them
+export function SlotLegend({
+  statuses = ["TENTATIVE", "CONFIRMED", "CANCELLED"],
+}: {
+  statuses?: SlotStatus[]
+}) {
   return (
     <ul className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-      {(["TENTATIVE", "CONFIRMED", "CANCELLED"] as const).map((status) => (
+      {statuses.map((status) => (
         <li key={status} className="flex items-center gap-1.5">
           <span aria-hidden="true" className={cn("h-3 w-5 rounded-sm", BLOCK_STATUS[status])} />
           {STATUS_LABELS[status]}

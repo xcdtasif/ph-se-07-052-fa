@@ -1,6 +1,5 @@
 import { CalendarClock } from "lucide-react"
 import type { Metadata } from "next"
-import { cacheLife } from "next/cache"
 import { cookies } from "next/headers"
 import { connection } from "next/server"
 import { Suspense } from "react"
@@ -26,6 +25,7 @@ import { tokenRole } from "@/lib/auth-cookies"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { dhakaDayOf, dhakaEndTimeOf, dhakaTimeOf, formatDay, shiftDay } from "@/lib/dhaka"
 import { getAreas } from "@/lib/grid"
+import { getZoneDay, type ZoneFeeders, zonesOf } from "@/lib/schedules"
 import type { Area, Schedule } from "@/lib/types"
 
 import { RememberArea } from "./_components/remember-area"
@@ -43,41 +43,6 @@ const WEEK_DAYS = 7
 const idSchema = z.uuid().optional().catch(undefined)
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
-
-/*
-One zone's slots on one Dhaka day, for the page with no area picked. Kept for seconds, like the
-outage lists: the backend caches schedules and drops them on every change
-*/
-const getZoneDay = async (zoneId: string, day: string) => {
-  "use cache"
-  cacheLife("seconds")
-
-  return apiFetch<Schedule>(`/schedules?zoneId=${zoneId}&from=${day}&to=${day}`)
-}
-
-type ZoneFeeders = { id: string; name: string; feeders: Area["feeder"][] }
-
-// Each zone with its feeders, by name, from the areas (every feeder that supplies one)
-const zonesOf = (areas: Area[]): ZoneFeeders[] => {
-  const zones = new Map<string, ZoneFeeders>()
-
-  for (const { feeder } of areas) {
-    const zone = zones.get(feeder.zone.id) ?? { ...feeder.zone, feeders: [] }
-
-    if (!zone.feeders.some(({ id }) => id === feeder.id)) {
-      zone.feeders.push(feeder)
-    }
-
-    zones.set(zone.id, zone)
-  }
-
-  return [...zones.values()]
-    .map((zone) => ({
-      ...zone,
-      feeders: zone.feeders.toSorted((a, b) => a.name.localeCompare(b.name)),
-    }))
-    .toSorted((a, b) => a.name.localeCompare(b.name))
-}
 
 const feederLabel = ({ name, code }: Area["feeder"]) => (
   <>

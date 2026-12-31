@@ -6,6 +6,8 @@ import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
 import type { EmployeeRole } from "@/lib/types"
 
+import { TodaySkeleton } from "./today-timeline"
+
 export const primaryButton = buttonVariants({ size: "lg" })
 export const outlineButton = buttonVariants({ variant: "outline", size: "lg" })
 
@@ -46,26 +48,32 @@ const PHONE_LINES: Record<EmployeeRole | "CUSTOMER" | "VISITOR", { title: number
     ADMIN: { title: 2, text: 3 },
   }
 
-// The hero while it loads; everyone but a visitor has the small line above the title
+// The hero while it loads: everyone but a visitor has the small line above the title. Under it,
+// everyone but an employee has today's load shedding
 export function HeroSkeleton({ viewer = "VISITOR" }: { viewer?: keyof typeof PHONE_LINES }) {
   const { title, text } = PHONE_LINES[viewer]
 
   return (
-    <LoadingArea className="flex flex-col items-center gap-4 py-12 sm:pt-20 sm:pb-10">
-      {viewer !== "VISITOR" && <SkeletonText className="w-20 text-xs" />}
-      <div className="flex w-full flex-col items-center text-4xl sm:text-5xl">
-        <SkeletonText className="w-4/5 max-w-2xl" />
-        {title > 1 && <SkeletonText className="w-3/5 sm:hidden" />}
-      </div>
-      <div className="flex w-full max-w-xl flex-col items-center text-lg">
-        {text > 1 && <SkeletonText className="w-full" />}
-        {text > 2 && <SkeletonText className="w-11/12 sm:hidden" />}
-        <SkeletonText className="w-2/3" />
-      </div>
-      <div className="flex flex-wrap justify-center gap-3">
-        <SkeletonButton label="Check your area" size="lg" />
-        <SkeletonButton label="Get connected" size="lg" />
-      </div>
-    </LoadingArea>
+    <div>
+      <LoadingArea className="flex flex-col items-center gap-4 py-12 sm:pt-20 sm:pb-10">
+        {viewer !== "VISITOR" && <SkeletonText className="w-20 text-xs" />}
+        <div className="flex w-full flex-col items-center text-4xl sm:text-5xl">
+          <SkeletonText className="w-4/5 max-w-2xl" />
+          {title > 1 && <SkeletonText className="w-3/5 sm:hidden" />}
+        </div>
+        <div className="flex w-full max-w-xl flex-col items-center text-lg">
+          {text > 1 && <SkeletonText className="w-full" />}
+          {text > 2 && <SkeletonText className="w-11/12 sm:hidden" />}
+          <SkeletonText className="w-2/3" />
+        </div>
+        <div className="flex flex-wrap justify-center gap-3">
+          <SkeletonButton label="Check your area" size="lg" />
+          <SkeletonButton label="Get connected" size="lg" />
+        </div>
+      </LoadingArea>
+      {(viewer === "VISITOR" || viewer === "CUSTOMER") && (
+        <TodaySkeleton area={viewer === "CUSTOMER"} />
+      )}
+    </div>
   )
 }
