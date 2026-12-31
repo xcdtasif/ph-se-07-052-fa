@@ -7,7 +7,6 @@ import { EmployeeRedirect } from "@/components/shared/employee-redirect"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
 import { JobGrid } from "@/components/shared/job-grid"
 import { ListCount } from "@/components/shared/list-count"
-import { Loader } from "@/components/shared/loader"
 import { PageHeader } from "@/components/shared/page-header"
 import { Pagination } from "@/components/shared/pagination"
 import { UrlFilters, type FilterSelect } from "@/components/shared/url-filters"
@@ -17,7 +16,7 @@ import { pageTotals } from "@/lib/pagination"
 import { ROLE_LABELS } from "@/lib/roles"
 import type { Zone } from "@/lib/types"
 
-import { JobsViewSkeleton } from "./_components/jobs-skeleton"
+import { JobResultsSkeleton, JobsViewSkeleton } from "../_components/jobs-skeleton"
 import {
   DEFAULT_SORT,
   DEFAULT_STATUS,
@@ -30,7 +29,7 @@ import {
   toBackendQuery,
   toQueryString,
   type JobFilters,
-} from "./_schemas/job-filters"
+} from "../_schemas/job-filters"
 
 export const metadata: Metadata = {
   title: "Jobs",
@@ -150,7 +149,7 @@ async function JobsView({ searchParams }: Pick<PageProps<"/jobs">, "searchParams
       transition), so nothing above them moves
       */}
       <section aria-label="Results">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<JobResultsSkeleton />}>
           <JobResults filters={filters} />
         </Suspense>
       </section>

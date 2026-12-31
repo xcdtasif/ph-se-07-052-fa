@@ -2,11 +2,11 @@ import { Briefcase } from "lucide-react"
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { RoleOverview } from "@/app/dashboard/_components/role-overviews"
+import { RoleOverview, RoleOverviewSkeleton } from "@/app/dashboard/_components/role-overviews"
 import { ApiError } from "@/components/shared/api-error"
 import { EmptyState } from "@/components/shared/empty-state"
-import { JobGrid } from "@/components/shared/job-grid"
-import { Loader } from "@/components/shared/loader"
+import { JobGrid, JobGridSkeleton } from "@/components/shared/job-grid"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { assignedHref, zoneReportsHref } from "@/lib/dashboard"
@@ -17,8 +17,8 @@ import { CONNECTION_HREF } from "@/lib/service-requests"
 import type { EmployeeRole } from "@/lib/types"
 
 import { AreaStatus } from "./_components/area-status"
-import { HeroFrame, outlineButton, primaryButton } from "./_components/hero"
-import { RightNow } from "./_components/right-now"
+import { HeroFrame, HeroSkeleton, outlineButton, primaryButton } from "./_components/hero"
+import { ActiveOutagesSkeleton, RightNow } from "./_components/right-now"
 
 const FEATURED_COUNT = 3
 
@@ -148,7 +148,7 @@ async function BelowHero() {
       <h2 id="work-heading" className="text-2xl font-semibold tracking-tight">
         {WORK_TITLES[employee.role]}
       </h2>
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<RoleOverviewSkeleton user={me.data} role={employee.role} />}>
         <RoleOverview user={me.data} role={employee.role} />
       </Suspense>
     </section>
@@ -166,23 +166,33 @@ function JobsSection() {
           View all
         </Link>
       </div>
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<JobGridSkeleton count={FEATURED_COUNT} />}>
         <LatestJobs />
       </Suspense>
     </section>
   )
 }
 
+// A section's heading over a row of cards, which is what comes first for a visitor
+function BelowHeroSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <SkeletonText className="w-52 text-2xl" />
+      <ActiveOutagesSkeleton />
+    </div>
+  )
+}
+
 export default function HomePage() {
   return (
     <div className="flex flex-col gap-16">
-      {/* The hero's words differ by who's looking; it keeps about a hero's height while it loads */}
-      <Suspense fallback={<Loader className="min-h-64 sm:min-h-84" />}>
+      {/* The hero's words differ by who's looking, but not its shape */}
+      <Suspense fallback={<HeroSkeleton />}>
         <Hero />
       </Suspense>
 
       {/* Who's looking decides what's here (a visitor's outages and jobs, or an employee's figures) */}
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<BelowHeroSkeleton />}>
         <BelowHero />
       </Suspense>
     </div>

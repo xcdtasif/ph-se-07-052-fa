@@ -6,11 +6,14 @@ import { Suspense, type ReactNode } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { ApplicationStatusBadge } from "@/components/shared/application-status-badge"
-import { DetailList } from "@/components/shared/detail-list"
-import { Loader } from "@/components/shared/loader"
+import { DetailList, DetailListSkeleton } from "@/components/shared/detail-list"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { PageHeader } from "@/components/shared/page-header"
 import { PayApplicationButton } from "@/components/shared/pay-application-button"
 import { PaymentPoller } from "@/components/shared/payment-poller"
+import { SkeletonButton } from "@/components/shared/skeleton-button"
+import { SkeletonText } from "@/components/shared/skeleton-text"
+import { TitleSkeleton } from "@/components/shared/title-skeleton"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { apiFetch } from "@/lib/api"
@@ -40,6 +43,12 @@ const NEXT_STEP: Record<Application["status"], string> = {
 
 const Note = ({ children }: { children: ReactNode }) => (
   <p className="text-muted-foreground text-center text-sm">{children}</p>
+)
+
+const KeepLinkNote = () => (
+  <Note>
+    Keep this link: it&apos;s how you follow this application. Every email about it has it too.
+  </Note>
 )
 
 /*
@@ -137,10 +146,28 @@ async function ApplicationStatus({
         </CardContent>
       </Card>
 
-      <Note>
-        Keep this link: it&apos;s how you follow this application. Every email about it has it too.
-      </Note>
+      <KeepLinkNote />
     </div>
+  )
+}
+
+function ApplicationSkeleton() {
+  return (
+    <LoadingArea className="flex flex-col gap-6">
+      <TitleSkeleton />
+      <Card>
+        <CardContent className="flex flex-col gap-4">
+          <DetailListSkeleton count={5} />
+          <div className="divider-dashed flex justify-center pt-4">
+            <SkeletonText className="w-56 text-sm" />
+          </div>
+          <div className="divider-dashed flex justify-center pt-4">
+            <SkeletonButton label="View CV" size="sm" className="text-sm" />
+          </div>
+        </CardContent>
+      </Card>
+      <KeepLinkNote />
+    </LoadingArea>
   )
 }
 
@@ -151,7 +178,7 @@ export default function ApplicationStatusPage({
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
       <PageHeader title="Your application" />
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<ApplicationSkeleton />}>
         <ApplicationStatus params={params} searchParams={searchParams} />
       </Suspense>
     </div>

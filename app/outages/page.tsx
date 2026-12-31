@@ -7,8 +7,8 @@ import { z } from "zod"
 import { ApiError } from "@/components/shared/api-error"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
-import { Loader } from "@/components/shared/loader"
-import { OutageRows } from "@/components/shared/outage-rows"
+import { LoadingArea } from "@/components/shared/loading-area"
+import { OutageRows, OutageRowsSkeleton } from "@/components/shared/outage-rows"
 import {
   OutageStatusBadge,
   outageStatusColors,
@@ -16,6 +16,7 @@ import {
 } from "@/components/shared/outage-status-badge"
 import { PageHeader } from "@/components/shared/page-header"
 import { Pagination } from "@/components/shared/pagination"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { StatusFilter, StatusFilterSkeleton } from "@/components/shared/status-filter"
 import { TableFrame } from "@/components/shared/table-frame"
 import { UrlFilters, UrlFiltersSkeleton } from "@/components/shared/url-filters"
@@ -57,6 +58,17 @@ function OutagesFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} className="hidden lg:block" tableClassName="min-w-208">
       {children}
     </TableFrame>
+  )
+}
+
+function OutagesTableSkeleton() {
+  return (
+    <LoadingArea>
+      <OutagesFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </OutagesFrame>
+      <OutageRowsSkeleton count={6} className="lg:hidden" />
+    </LoadingArea>
   )
 }
 
@@ -172,7 +184,7 @@ async function OutagesView({ searchParams }: Pick<PageProps<"/outages">, "search
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="outages" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<OutagesTableSkeleton />}>
           <OutagesTable filters={filters} />
         </Suspense>
       </div>
@@ -196,7 +208,7 @@ export default function OutagesPage({ searchParams }: PageProps<"/outages">) {
               statuses={OUTAGE_STATUSES}
               statusLabel={publicOutageStatusLabel}
             />
-            <Loader />
+            <OutagesTableSkeleton />
           </div>
         }
       >

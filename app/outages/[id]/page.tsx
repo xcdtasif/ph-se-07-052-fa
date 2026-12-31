@@ -3,10 +3,12 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
-import { DetailList } from "@/components/shared/detail-list"
-import { Loader } from "@/components/shared/loader"
+import { DetailList, DetailListSkeleton } from "@/components/shared/detail-list"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { PageHeader } from "@/components/shared/page-header"
 import { PILL_COLORS } from "@/components/shared/pill-colors"
+import { SkeletonText } from "@/components/shared/skeleton-text"
+import { TitleSkeleton } from "@/components/shared/title-skeleton"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDateTime, formatShortDateTime } from "@/lib/format"
@@ -177,11 +179,47 @@ async function OutageDetails({ params }: Pick<PageProps<"/outages/[id]">, "param
   )
 }
 
+function OutageSkeleton() {
+  return (
+    <LoadingArea className={COLUMN_CLASS}>
+      <TitleSkeleton />
+      <DetailListSkeleton count={4} />
+      <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
+          <SkeletonText className="w-32 text-lg" />
+          <Card className="gap-0 divide-y py-0">
+            {[0, 1].map((row) => (
+              <div key={row} className="flex justify-between gap-4 px-4 py-3 text-sm">
+                <SkeletonText className="w-36" />
+                <SkeletonText className="w-32" />
+              </div>
+            ))}
+          </Card>
+        </div>
+        <div className="flex flex-col gap-4">
+          <SkeletonText className="w-20 text-lg" />
+          <Card>
+            <CardContent className="grid grid-cols-4 gap-1 sm:gap-2">
+              {STEPS.map(({ label }) => (
+                <div key={label} className="flex flex-col items-center gap-2">
+                  <span className="skeleton h-1.5 w-full rounded-full" />
+                  <SkeletonText className="w-4/5 text-sm" />
+                  <SkeletonText className="w-3/5 text-xs" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </LoadingArea>
+  )
+}
+
 export default function OutagePage({ params }: PageProps<"/outages/[id]">) {
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
       <PageHeader back={{ href: "/outages", label: "All outages" }} />
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<OutageSkeleton />}>
         <OutageDetails params={params} />
       </Suspense>
     </div>

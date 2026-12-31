@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
-import { Loader } from "@/components/shared/loader"
 import { PageHeader } from "@/components/shared/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -15,6 +14,7 @@ import { getJobPosting } from "@/lib/jobs"
 import type { Application } from "@/lib/types"
 
 import { ApplyFlow } from "./_components/apply-flow"
+import { ApplySkeleton } from "./_components/apply-skeleton"
 
 export async function generateMetadata({
   params,
@@ -98,7 +98,7 @@ export default function ApplyPage({ params }: PageProps<"/jobs/[id]/apply">) {
         <BackToJob params={params} />
       </Suspense>
       <div className="flex flex-col gap-6">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<ApplySkeleton />}>
           <ApplyContent params={params} />
         </Suspense>
       </div>

@@ -9,12 +9,20 @@ import { z } from "zod"
 import { ApiError } from "@/components/shared/api-error"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { EmptyState } from "@/components/shared/empty-state"
-import { Loader } from "@/components/shared/loader"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { PageHeader } from "@/components/shared/page-header"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { SlotStatusBadge } from "@/components/shared/slot-status-badge"
-import { SlotTimeline, slotsTouching, slotTimes } from "@/components/shared/slot-timeline"
+import {
+  SlotListSkeleton,
+  SlotTimeline,
+  SlotTimelineSkeleton,
+  slotsTouching,
+  slotTimes,
+} from "@/components/shared/slot-timeline"
 import { UrlFilters, UrlFiltersSkeleton } from "@/components/shared/url-filters"
 import { apiFetch } from "@/lib/api"
+import { tokenRole } from "@/lib/auth-cookies"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { dhakaDayOf, dhakaEndTimeOf, dhakaTimeOf, formatDay, shiftDay } from "@/lib/dhaka"
 import { getAreas } from "@/lib/grid"
@@ -71,6 +79,61 @@ const zonesOf = (areas: Area[]): ZoneFeeders[] => {
     .toSorted((a, b) => a.name.localeCompare(b.name))
 }
 
+const feederLabel = ({ name, code }: Area["feeder"]) => (
+  <>
+    {name} <span className="text-muted-foreground">({code})</span>
+  </>
+)
+
+// The zones and feeders are known already; only their slots are on the way
+function TodayByZoneSkeleton({ areas }: { areas: Area[] }) {
+  const zones = zonesOf(areas)
+
+  return (
+    <LoadingArea className="flex flex-col gap-6">
+      <SkeletonText className="w-44" />
+      {zones.map((zone, index) => (
+        <section key={zone.id} className="flex flex-col gap-2">
+          <h3 className="text-sm font-medium">{zone.name}</h3>
+          <SlotTimelineSkeleton
+            labels={zone.feeders.map((feeder) => ({ key: feeder.id, label: feederLabel(feeder) }))}
+            legend={index === zones.length - 1}
+          />
+          <SlotListSkeleton />
+        </section>
+      ))}
+    </LoadingArea>
+  )
+}
+
+const ChooseArea = ({ zone }: { zone?: ZoneFeeders }) => (
+  <EmptyState
+    icon={CalendarClock}
+    message={
+      zone
+        ? `Choose an area in ${zone.name} to see its load shedding for the next seven days.`
+        : "Choose a zone and an area to see its load shedding for the next seven days."
+    }
+  />
+)
+
+// The week: a track per day from md, a day at a time on a phone
+function AreaScheduleSkeleton() {
+  return (
+    <LoadingArea>
+      <SlotTimelineSkeleton count={WEEK_DAYS} />
+      <div className="flex flex-col gap-6 md:hidden">
+        {Array.from({ length: WEEK_DAYS }, (_, day) => (
+          <div key={day} className="flex flex-col gap-2">
+            <SkeletonText className="w-36" />
+            <SlotListSkeleton />
+          </div>
+        ))}
+      </div>
+    </LoadingArea>
+  )
+}
+
 /*
 With no area picked: today in every zone, a track per feeder from md and a row per slot on a
 phone, so a visitor sees what's planned before picking their area
@@ -103,11 +166,7 @@ async function TodayByZone({ areas }: { areas: Area[] }) {
               legend={index === zones.length - 1}
               rows={zone.feeders.map((feeder) => ({
                 key: feeder.id,
-                label: (
-                  <>
-                    {feeder.name} <span className="text-muted-foreground">({feeder.code})</span>
-                  </>
-                ),
+                label: feederLabel(feeder),
                 day: today,
                 slots: slots.filter((slot) => slot.feederId === feeder.id),
               }))}
@@ -247,6 +306,7 @@ async function ScheduleView({ searchParams }: Pick<PageProps<"/schedules">, "sea
   const zoneAreas = areas.data
     .filter(({ feeder }) => feeder.zone.id === zone?.id)
     .toSorted((a, b) => a.name.localeCompare(b.name))
+  const shownAreas = zone ? zoneAreas : areas.data
 
   return (
     <div className="flex flex-col gap-6">
@@ -284,32 +344,60 @@ async function ScheduleView({ searchParams }: Pick<PageProps<"/schedules">, "sea
         {area ? (
           <>
             {picked && <RememberArea areaId={area.id} />}
-            <Suspense key={area.id} fallback={<Loader />}>
+            <Suspense key={area.id} fallback={<AreaScheduleSkeleton />}>
               <AreaSchedule area={area} />
             </Suspense>
           </>
         ) : (
           <>
-            <EmptyState
-              icon={CalendarClock}
-              message={
-                zone
-                  ? `Choose an area in ${zone.name} to see its load shedding for the next seven days.`
-                  : "Choose a zone and an area to see its load shedding for the next seven days."
-              }
-            />
+            <ChooseArea zone={zone} />
             {/* Today in the zone picked, or in every zone */}
-            <Suspense key={zone?.id} fallback={<Loader />}>
-              <TodayByZone
-                areas={
-                  zone ? areas.data.filter(({ feeder }) => feeder.zone.id === zone.id) : areas.data
-                }
-              />
+            <Suspense key={zone?.id} fallback={<TodayByZoneSkeleton areas={shownAreas} />}>
+              <TodayByZone areas={shownAreas} />
             </Suspense>
           </>
         )}
       </div>
     </div>
+  )
+}
+
+/*
+Shows the right skeleton while the view loads: a week when an area is picked or remembered, or for a
+customer, who has their own; else today by zone. All read from the request, before the API answers.
+A customer with no connection yet is the one it gets wrong
+*/
+async function ScheduleShape({ searchParams }: Pick<PageProps<"/schedules">, "searchParams">) {
+  const [query, areas, cookieStore] = await Promise.all([searchParams, getAreas(), cookies()])
+  const token = cookieStore.get("accessToken")?.value
+  const zoneId = idSchema.parse(first(query.zoneId))
+  const ownArea = Boolean(token) && !tokenRole(token ?? "")
+  const week =
+    idSchema.parse(first(query.areaId)) ??
+    (!zoneId && (cookieStore.has(SCHEDULE_AREA_COOKIE) || ownArea))
+  const all = areas.success ? areas.data : []
+  const zone = zonesOf(all).find(({ id }) => id === zoneId)
+
+  return (
+    <Suspense
+      fallback={
+        <LoadingArea className="flex flex-col gap-6">
+          <UrlFiltersSkeleton selects={2} search={false} />
+          {week ? (
+            <AreaScheduleSkeleton />
+          ) : (
+            <>
+              <ChooseArea zone={zone} />
+              <TodayByZoneSkeleton
+                areas={zone ? all.filter(({ feeder }) => feeder.zone.id === zone.id) : all}
+              />
+            </>
+          )}
+        </LoadingArea>
+      }
+    >
+      <ScheduleView searchParams={searchParams} />
+    </Suspense>
   )
 }
 
@@ -326,12 +414,12 @@ export default function SchedulesPage({ searchParams }: PageProps<"/schedules">)
         fallback={
           <div className="flex flex-col gap-6" aria-hidden="true">
             <UrlFiltersSkeleton selects={2} search={false} />
-            {/* An area's week or today by zone: which isn't known until the area is */}
-            <Loader />
+            {/* What's below comes with the request; this keeps the footer from showing and moving */}
+            <div className="min-h-dvh" />
           </div>
         }
       >
-        <ScheduleView searchParams={searchParams} />
+        <ScheduleShape searchParams={searchParams} />
       </Suspense>
     </section>
   )

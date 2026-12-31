@@ -4,8 +4,9 @@ import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { EmptyState } from "@/components/shared/empty-state"
-import { Loader } from "@/components/shared/loader"
-import { OutageRows } from "@/components/shared/outage-rows"
+import { LoadingArea } from "@/components/shared/loading-area"
+import { OutageRows, OutageRowsSkeleton } from "@/components/shared/outage-rows"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
 import { getActiveOutages } from "@/lib/outages"
 import type { Outage } from "@/lib/types"
@@ -55,6 +56,23 @@ async function ActiveOutages() {
   )
 }
 
+// Three zones, a row across at lg, with an outage each
+export function ActiveOutagesSkeleton() {
+  return (
+    <LoadingArea className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {[0, 1, 2].map((zone) => (
+        <div key={zone} className="flex flex-col gap-3">
+          <div className="flex justify-between gap-4">
+            <SkeletonText className="w-24" />
+            <SkeletonText className="w-16 text-sm" />
+          </div>
+          <OutageRowsSkeleton count={1} />
+        </div>
+      ))}
+    </LoadingArea>
+  )
+}
+
 // Outages the power is still off for, by zone (three columns from lg), each opening its status page
 export function RightNow() {
   return (
@@ -67,8 +85,7 @@ export function RightNow() {
           All outages
         </Link>
       </div>
-      {/* How many zones have outages isn't known until they load */}
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<ActiveOutagesSkeleton />}>
         <ActiveOutages />
       </Suspense>
     </section>
