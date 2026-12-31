@@ -7,18 +7,19 @@ component calls which endpoint. The backend's endpoints are documented in its
 
 ## How Requests Are Made
 
-| Piece                 | What it does                                                                                                                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lib/api.ts`          | `apiFetch` calls `API_URL` and returns `{ success, statusCode, message, data, meta }`. A network failure becomes a result with status `0` instead of a thrown error, so every caller handles it                  |
-| `lib/auth-fetch.ts`   | `authFetch` forwards the `accessToken` cookie to the backend. Without one it answers `401` itself. `getCurrentUser` is `GET /users/me`                                                                           |
-| `lib/auth-cookies.ts` | Keeps the tokens the backend returns as `httpOnly` cookies on this site, and reads the employee role from the access token                                                                                       |
-| `proxy.ts`            | Protects `/dashboard` and `/account`: checks the session with `GET /users/me`, refreshes it with `POST /auth/refresh-token`, and keeps each role to its own dashboard pages. Server actions are never redirected |
-| Server Components     | Read data on the server with `apiFetch` (public, cached and tagged) or `authFetch` (per user, inside `<Suspense>`)                                                                                               |
-| Server Actions        | Every write. Forms show field errors inline and the backend's message as a toast                                                                                                                                 |
-| Route handlers        | The CV upload (`/jobs/[id]/apply/submit`), so the form can show its progress, and the invoice download (`/dashboard/payments/[id]/invoice`), so the PDF comes with the session                                   |
+| Piece                 | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `lib/api.ts`          | `apiFetch` calls `API_URL` and returns `{ success, statusCode, message, data, meta }`. A network failure becomes a result with status `0` instead of a thrown error, so every caller handles it                                                                                                                                                                                                                                                                    |
+| `lib/auth-fetch.ts`   | `authFetch` forwards the `accessToken` cookie to the backend. Without one it answers `401` itself. `getCurrentUser` is `GET /users/me`                                                                                                                                                                                                                                                                                                                             |
+| `lib/auth-cookies.ts` | Keeps the tokens the backend returns as `httpOnly` cookies on this site, and reads the employee role from the access token                                                                                                                                                                                                                                                                                                                                         |
+| `proxy.ts`            | Runs before every page. Sends logged-out visitors from `/dashboard` and `/account` to the login page, and refreshes an expired token with `POST /auth/refresh-token`. Keeps each role to its own dashboard pages by the role in the access token, checked with `GET /users/me` before turning anyone away. On `/login` and `/signup` it confirms the token with `GET /users/me`, so a deleted or banned user isn't locked out. Server actions are never redirected |
+| Server Components     | Read data on the server with `apiFetch` (public, cached and tagged) or `authFetch` (per user, inside `<Suspense>`)                                                                                                                                                                                                                                                                                                                                                 |
+| Server Actions        | Every write. Forms show field errors inline and the backend's message as a toast                                                                                                                                                                                                                                                                                                                                                                                   |
+| Route handlers        | The CV upload (`/jobs/[id]/apply/submit`), so the form can show its progress, and the invoice download (`/dashboard/payments/[id]/invoice`), so the PDF comes with the session                                                                                                                                                                                                                                                                                     |
 
 A failed read shows `ApiError` (`components/shared/api-error.tsx`) in place of the list: the
-backend's message and a Retry button, or Log in again when the session is gone.
+backend's message and a Try again button, Log in again when the session is gone (`401`), or Log out
+when the account isn't allowed (`403`, e.g. banned).
 
 ## Public
 
@@ -43,21 +44,22 @@ The fetchers live in `lib/`: `getOutage`, `getOutages` and `getActiveOutages` in
 
 ## Auth and Account
 
-| Feature           | Route                    | Component                 | Action                 | Endpoint                      |
-| ----------------- | ------------------------ | ------------------------- | ---------------------- | ----------------------------- |
-| Sign up           | `/signup`                | `signup-flow.tsx`         | `signupAction`         | `POST /auth/register`         |
-| Confirm the email | `/signup`                | `signup-flow.tsx`         | `verifyEmailAction`    | `POST /auth/verify-email`     |
-| Log in            | `/login`                 | `login-form.tsx`          | `loginAction`          | `POST /auth/login`            |
-| Demo log in       | `/login`                 | `demo-login.tsx`          | `demoLoginAction`      | `POST /auth/login`            |
-| Google sign-in    | `/login`, `/signup`      | `google-login.tsx`        | `googleLoginAction`    | `POST /auth/google`           |
-| Send a reset code | `/forgot-password`       | `reset-password-flow.tsx` | `forgotPasswordAction` | `POST /auth/forgot-password`  |
-| Set a password    | `/forgot-password`       | `reset-password-flow.tsx` | `resetPasswordAction`  | `POST /auth/reset-password`   |
-| Log out           | every page (navbar)      | `logout-button.tsx`       | `logoutAction`         | `POST /auth/logout`           |
-| Log in again      | any failed read          | `api-error.tsx`           | `loginAgainAction`     | x                             |
-| Session refresh   | `/dashboard`, `/account` | `proxy.ts`                | x                      | `POST /auth/refresh-token`    |
-| Account           | `/account`               | `app/account/page.tsx`    | x                      | `GET /users/me`               |
-| Edit details      | `/account`               | `details-form.tsx`        | `updateDetailsAction`  | `PATCH /users/me`             |
-| Change password   | `/account`               | `password-form.tsx`       | `changePasswordAction` | `PATCH /auth/change-password` |
+| Feature           | Route                                    | Component                            | Action                 | Endpoint                      |
+| ----------------- | ---------------------------------------- | ------------------------------------ | ---------------------- | ----------------------------- |
+| Sign up           | `/signup`                                | `signup-flow.tsx`                    | `signupAction`         | `POST /auth/register`         |
+| Confirm the email | `/signup`                                | `signup-flow.tsx`                    | `verifyEmailAction`    | `POST /auth/verify-email`     |
+| Log in            | `/login`                                 | `login-form.tsx`                     | `loginAction`          | `POST /auth/login`            |
+| Demo log in       | `/login`                                 | `demo-login.tsx`                     | `demoLoginAction`      | `POST /auth/login`            |
+| Google sign-in    | `/login`, `/signup`                      | `google-login.tsx`                   | `googleLoginAction`    | `POST /auth/google`           |
+| Send a reset code | `/forgot-password`                       | `reset-password-flow.tsx`            | `forgotPasswordAction` | `POST /auth/forgot-password`  |
+| Set a password    | `/forgot-password`                       | `reset-password-flow.tsx`            | `resetPasswordAction`  | `POST /auth/reset-password`   |
+| Log out           | every page (navbar)                      | `logout-button.tsx`, `api-error.tsx` | `logoutAction`         | `POST /auth/logout`           |
+| Log in again      | any failed read                          | `api-error.tsx`                      | `loginAgainAction`     | x                             |
+| Session refresh   | every page                               | `proxy.ts`                           | x                      | `POST /auth/refresh-token`    |
+| Session check     | `/login`, `/signup`, another role's page | `proxy.ts`                           | x                      | `GET /users/me`               |
+| Account           | `/account`                               | `app/account/page.tsx`               | x                      | `GET /users/me`               |
+| Edit details      | `/account`                               | `details-form.tsx`                   | `updateDetailsAction`  | `PATCH /users/me`             |
+| Change password   | `/account`                               | `password-form.tsx`                  | `changePasswordAction` | `PATCH /auth/change-password` |
 
 Log in again deletes the token cookies on this site and calls no endpoint: the backend has
 already refused the session. Resetting a password also deletes them, since the backend ends
