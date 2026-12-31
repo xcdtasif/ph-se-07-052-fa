@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
+import { ListCount } from "@/components/shared/list-count"
 import { Pagination } from "@/components/shared/pagination"
 import { RowActions } from "@/components/shared/row-actions"
 import { TableFrame } from "@/components/shared/table-frame"
@@ -84,6 +85,15 @@ export async function ZoneCustomers({
 
   return (
     <div className="flex flex-col gap-6">
+      <ListCount
+        page={page}
+        pageSize={PAGE_SIZE}
+        shown={customers.length}
+        total={total}
+        noun={["customer", "customers"]}
+        clearHref={filtered && zoneCustomersHref()}
+        listId="customers"
+      />
       <CustomersFrame>
         {customers.map((customer) => {
           const contact = [customer.user.email, customer.user.phone].filter(Boolean).join(" · ")

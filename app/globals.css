@@ -228,8 +228,8 @@ that 2rem for the gap. A page too short to scroll that far stops at its bottom.
 }
 
 /*
-A search box's clear button is the browser's own (Chrome, Safari) and looks out of place; the
-fields have their own way back (Clear filters)
+The browser's own clear button in a search box (Chrome, Safari) looks out of place; SearchInput
+has its own
 */
 @layer base {
   input[type="search"]::-webkit-search-cancel-button,

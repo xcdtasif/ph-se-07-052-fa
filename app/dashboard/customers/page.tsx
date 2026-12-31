@@ -50,7 +50,7 @@ async function CustomersList({
         path="/dashboard/customers"
         listId="customers"
         label="Filter customers"
-        placeholder="Name, email, phone or meter number"
+        placeholder="Name, email, phone or meter"
         selects={[
           {
             name: "areaId",

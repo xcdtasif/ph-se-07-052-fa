@@ -6,19 +6,27 @@ import { ApiError } from "@/components/shared/api-error"
 import { EmployeeRedirect } from "@/components/shared/employee-redirect"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
 import { JobGrid } from "@/components/shared/job-grid"
+import { ListCount } from "@/components/shared/list-count"
 import { Loader } from "@/components/shared/loader"
 import { PageHeader } from "@/components/shared/page-header"
 import { Pagination } from "@/components/shared/pagination"
+import { UrlFilters, type FilterSelect } from "@/components/shared/url-filters"
 import { getZones } from "@/lib/grid"
 import { getJobPostings } from "@/lib/jobs"
 import { pageTotals } from "@/lib/pagination"
+import { ROLE_LABELS } from "@/lib/roles"
+import type { Zone } from "@/lib/types"
 
-import { JobFiltersForm } from "./_components/job-filters-form"
 import { JobsViewSkeleton } from "./_components/jobs-skeleton"
 import {
+  DEFAULT_SORT,
+  DEFAULT_STATUS,
   hasActiveFilters,
   PAGE_SIZE,
   parseFilters,
+  POSTING_ROLES,
+  SORT_OPTIONS,
+  STATUS_OPTIONS,
   toBackendQuery,
   toQueryString,
   type JobFilters,
@@ -35,6 +43,31 @@ const jobsHref = (filters: JobFilters) => {
 
   return query ? `/jobs?${query}` : "/jobs"
 }
+
+// A default has a null value, so it stays out of the URL
+const withDefault = (options: readonly { value: string; label: string }[], byDefault: string) =>
+  options.map(({ value, label }) => ({ label, value: value === byDefault ? null : value }))
+
+const filterSelects = (zones: Zone[]): FilterSelect[] => [
+  {
+    name: "zoneId",
+    label: "Zone",
+    items: [
+      { label: "All zones", value: null },
+      ...zones.map(({ id, name }) => ({ label: name, value: id })),
+    ],
+  },
+  {
+    name: "role",
+    label: "Role",
+    items: [
+      { label: "All roles", value: null },
+      ...POSTING_ROLES.map((role) => ({ label: ROLE_LABELS[role], value: role })),
+    ],
+  },
+  { name: "status", label: "Status", items: withDefault(STATUS_OPTIONS, DEFAULT_STATUS) },
+  { name: "sort", label: "Sort by", items: withDefault(SORT_OPTIONS, DEFAULT_SORT) },
+]
 
 async function JobResults({ filters }: { filters: JobFilters }) {
   const result = await getJobPostings(toBackendQuery(filters))
@@ -59,14 +92,17 @@ async function JobResults({ filters }: { filters: JobFilters }) {
     )
   }
 
-  const first = (filters.page - 1) * PAGE_SIZE + 1
-  const last = first + postings.length - 1
-
   return (
     <div className="flex flex-col gap-6">
-      <p role="status" className="text-muted-foreground text-sm">
-        Showing {first}–{last} of {total} {total === 1 ? "job" : "jobs"}
-      </p>
+      <ListCount
+        page={filters.page}
+        pageSize={PAGE_SIZE}
+        shown={postings.length}
+        total={total}
+        noun={["job", "jobs"]}
+        clearHref={hasActiveFilters(filters) && "/jobs"}
+        listId="results"
+      />
       {/* A page change jumps here, to the first card, past the count above */}
       <div id="results" className="jump-target-6 flex flex-col gap-6">
         <JobGrid postings={postings} />
@@ -85,6 +121,7 @@ async function JobResults({ filters }: { filters: JobFilters }) {
 // Reads the URL, so it renders at request time behind the Suspense boundary below
 async function JobsView({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) {
   const filters = parseFilters(await searchParams)
+  const { search, zoneId, role, status, sort } = filters
   const zones = await getZones()
 
   // The filters need the zones, so the error replaces both; the heading stays
@@ -94,7 +131,20 @@ async function JobsView({ searchParams }: Pick<PageProps<"/jobs">, "searchParams
 
   return (
     <>
-      <JobFiltersForm zones={zones.data} filters={filters} />
+      <UrlFilters
+        path="/jobs"
+        listId="results"
+        label="Filter jobs"
+        placeholder="Title or description"
+        selects={filterSelects(zones.data)}
+        values={{
+          search,
+          zoneId,
+          role,
+          status: status === DEFAULT_STATUS ? undefined : status,
+          sort: sort === DEFAULT_SORT ? undefined : sort,
+        }}
+      />
       {/*
       A filter or page change keeps the current cards, faded, until the new results swap in (a
       transition), so nothing above them moves

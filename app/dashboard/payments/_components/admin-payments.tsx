@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
+import { ListCount } from "@/components/shared/list-count"
 import { Pagination } from "@/components/shared/pagination"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -100,6 +101,15 @@ export async function AdminPayments({ page, filters }: { page: number; filters: 
 
   return (
     <div className="flex flex-col gap-6">
+      <ListCount
+        page={page}
+        pageSize={PAGE_SIZE}
+        shown={payments.length}
+        total={total}
+        noun={["payment", "payments"]}
+        clearHref={filtered && allPaymentsHref()}
+        listId="payments"
+      />
       <PaymentsFrame>
         {payments.map((payment) => {
           const { payer, label, title, href } = describe(payment)

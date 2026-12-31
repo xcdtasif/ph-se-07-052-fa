@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { ApiError } from "@/components/shared/api-error"
 import { applicationStatusLabel } from "@/components/shared/application-status-badge"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
+import { ListCount } from "@/components/shared/list-count"
 import { outageStatusLabel } from "@/components/shared/outage-status-badge"
 import { Pagination } from "@/components/shared/pagination"
 import { paymentStatusLabel } from "@/components/shared/payment-status-badge"
@@ -264,6 +265,15 @@ export async function AuditLogs({ page, filters }: { page: number; filters: Audi
   return (
     <div className="flex flex-col gap-6">
       <Narrowed filters={filters} first={logs[0]} />
+      <ListCount
+        page={page}
+        pageSize={PAGE_SIZE}
+        shown={logs.length}
+        total={total}
+        noun={["entry", "entries"]}
+        clearHref={filtered && auditLogsHref()}
+        listId="logs"
+      />
       <LogsFrame>
         {logs.map((log) => (
           <TableRow key={log.id}>

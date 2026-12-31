@@ -1,13 +1,14 @@
 "use client"
 
-import { Search } from "lucide-react"
+import { SlidersHorizontal } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 
 import { useFadeWhilePending } from "@/components/shared/scroll-link"
+import { SearchInput } from "@/components/shared/search-input"
 import { SkeletonText } from "@/components/shared/skeleton-text"
+import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { DateInput, isWhole, NO_SUCH_DATE } from "@/components/ui/segmented-input"
 import {
   Select,
@@ -51,6 +52,7 @@ const COLUMNS: Record<number, string> = {
   3: "sm:grid-cols-3",
   4: "sm:grid-cols-4",
   5: "sm:grid-cols-5",
+  6: "sm:grid-cols-2 lg:grid-cols-6",
 }
 
 /*
@@ -62,6 +64,12 @@ const filtersClass = (fields: number, search: boolean) =>
   fields + (search ? 1 : 0) === 1
     ? "mb-4 w-full max-w-sm"
     : cn("mb-4 grid items-start gap-4", COLUMNS[fields + (search ? 2 : 0)])
+
+/*
+On a phone, the pickers and dates wait behind a Filters button when they'd push the list out of
+view: after a search box, or more than three of them
+*/
+const collapses = (fields: number, search: boolean) => search || fields > 3
 
 /*
 The box at its final size, so the list below doesn't move when the filters arrive; `selects`
@@ -85,11 +93,18 @@ export function UrlFiltersSkeleton({
   selects: number
   search?: boolean
 }) {
+  const collapsed = collapses(selects, search)
+
   return (
     <div className={filtersClass(selects, search)} aria-hidden="true">
-      {search && <FieldSkeleton className="sm:col-span-2" />}
+      {(search || collapsed) && (
+        <div className={cn("flex items-end gap-2", search ? "sm:col-span-2" : "sm:hidden")}>
+          {search && <FieldSkeleton className="flex-1" />}
+          {collapsed && <div className="skeleton h-8 w-22 rounded-lg sm:hidden" />}
+        </div>
+      )}
       {Array.from({ length: selects }, (_, index) => (
-        <FieldSkeleton key={index} />
+        <FieldSkeleton key={index} className={collapsed ? "hidden sm:flex" : undefined} />
       ))}
     </div>
   )
@@ -158,6 +173,22 @@ export function UrlFilters({
   // The date fields whose boxes are whole but make no date
   const [impossible, setImpossible] = useState<Set<string>>(new Set())
   const search = placeholder !== undefined
+  const collapsed = collapses(selects.length + dates.length, search)
+  // Phones only, when `collapsed`: closed at first, so the list is in view
+  const [open, setOpen] = useState(false)
+
+  const filtersButton = collapsed && (
+    <Button
+      variant="outline"
+      aria-expanded={open}
+      aria-controls="more-filters"
+      onClick={() => setOpen(!open)}
+      className="bg-card dark:bg-card sm:hidden"
+    >
+      <SlidersHorizontal aria-hidden="true" />
+      Filters
+    </Button>
+  )
 
   return (
     <form
@@ -173,15 +204,10 @@ export function UrlFilters({
       {search && (
         <Field className="sm:col-span-2">
           <FieldLabel htmlFor="search">Search</FieldLabel>
-          <div className="relative">
-            <Search
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-              aria-hidden="true"
-            />
-            <Input
+          <div className="flex gap-2">
+            <SearchInput
               id="search"
               name="search"
-              type="search"
               placeholder={placeholder}
               maxLength={100}
               {...NO_AUTOFILL}
@@ -191,73 +217,82 @@ export function UrlFilters({
                 setCurrent(next)
                 applyAfterTyping(next)
               }}
-              className="bg-card pl-8"
+              onClear={() => {
+                const next = { ...current, search: undefined }
+                setCurrent(next)
+                apply(next)
+              }}
             />
+            {filtersButton}
           </div>
         </Field>
       )}
+      {!search && filtersButton && <div className="sm:hidden">{filtersButton}</div>}
 
-      {selects.map(({ name, label: selectLabel, items, disabled, resets = [] }) => (
-        <Field key={name}>
-          <FieldLabel htmlFor={name}>{selectLabel}</FieldLabel>
-          <Select
-            id={name}
-            items={items}
-            disabled={disabled}
-            value={current[name] ?? null}
-            onValueChange={(value) => {
-              const next = {
-                ...current,
-                ...Object.fromEntries(resets.map((reset) => [reset, undefined])),
-                [name]: value ?? undefined,
-              }
-              setCurrent(next)
-              apply(next)
-            }}
-          >
-            <SelectTrigger className="bg-card w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {items.map((item) => (
-                <SelectItem key={item.value ?? "all"} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-      ))}
+      {/* `contents`, so the fields are cells of the form's grid */}
+      <div id="more-filters" className={collapsed && !open ? "hidden sm:contents" : "contents"}>
+        {selects.map(({ name, label: selectLabel, items, disabled, resets = [] }) => (
+          <Field key={name}>
+            <FieldLabel htmlFor={name}>{selectLabel}</FieldLabel>
+            <Select
+              id={name}
+              items={items}
+              disabled={disabled}
+              value={current[name] ?? null}
+              onValueChange={(value) => {
+                const next = {
+                  ...current,
+                  ...Object.fromEntries(resets.map((reset) => [reset, undefined])),
+                  [name]: value ?? undefined,
+                }
+                setCurrent(next)
+                apply(next)
+              }}
+            >
+              <SelectTrigger className="bg-card w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {items.map((item) => (
+                  <SelectItem key={item.value ?? "all"} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        ))}
 
-      {dates.map(({ name, label: dateLabel }) => (
-        <Field key={name} data-invalid={impossible.has(name)}>
-          <FieldLabel htmlFor={name}>{dateLabel}</FieldLabel>
-          <DateInput
-            id={name}
-            className="bg-card dark:bg-card"
-            value={current[name] ?? defaults[name] ?? ""}
-            invalid={impossible.has(name)}
-            onChange={(value, parts) => {
-              // Whole boxes that make no date (30 February) say so and change nothing
-              setImpossible((names) => {
-                const next = new Set(names)
-                next[!value && isWhole(parts) ? "add" : "delete"](name)
-                return next
-              })
+        {dates.map(({ name, label: dateLabel }) => (
+          <Field key={name} data-invalid={impossible.has(name)}>
+            <FieldLabel htmlFor={name}>{dateLabel}</FieldLabel>
+            <DateInput
+              id={name}
+              className="bg-card dark:bg-card"
+              value={current[name] ?? defaults[name] ?? ""}
+              invalid={impossible.has(name)}
+              onChange={(value, parts) => {
+                // Whole boxes that make no date (30 February) say so and change nothing
+                setImpossible((names) => {
+                  const next = new Set(names)
+                  next[!value && isWhole(parts) ? "add" : "delete"](name)
+                  return next
+                })
 
-              // A half-typed date changes nothing; a whole one or emptied boxes apply
-              if (!value && parts.some(Boolean)) {
-                return
-              }
+                // A half-typed date changes nothing; a whole one or emptied boxes apply
+                if (!value && parts.some(Boolean)) {
+                  return
+                }
 
-              const next = { ...current, [name]: value || undefined }
-              setCurrent(next)
-              applyAfterTyping(next)
-            }}
-          />
-          {impossible.has(name) && <FieldError>{NO_SUCH_DATE}</FieldError>}
-        </Field>
-      ))}
+                const next = { ...current, [name]: value || undefined }
+                setCurrent(next)
+                applyAfterTyping(next)
+              }}
+            />
+            {impossible.has(name) && <FieldError>{NO_SUCH_DATE}</FieldError>}
+          </Field>
+        ))}
+      </div>
     </form>
   )
 }

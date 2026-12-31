@@ -63,7 +63,7 @@ function AllPayments({ query }: { query: Query }) {
         path="/dashboard/payments"
         listId="payments"
         label="Filter payments"
-        placeholder="Payer's name or email, or invoice number"
+        placeholder="Payer or invoice number"
         selects={SELECTS}
         dates={DATES}
         values={filters}
