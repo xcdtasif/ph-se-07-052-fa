@@ -49,6 +49,7 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
     { label: "Zone", value: posting.zone.name },
     { label: "Vacancies", value: String(posting.vacancies) },
     { label: "Apply by", value: formatDate(posting.deadline) },
+    { label: "Application fee", value: formatBdt(posting.applicationFee) },
   ]
 
   return (
@@ -70,10 +71,6 @@ async function JobDetails({ params }: Pick<PageProps<"/jobs/[id]">, "params">) {
       <aside>
         <Card>
           <CardContent className="flex flex-col gap-4">
-            <p className="text-2xl">
-              <span className="font-semibold">{formatBdt(posting.applicationFee)}</span>
-              <span className="text-muted-foreground text-sm"> application fee</span>
-            </p>
             <DetailList rows={details} />
             {/* 1rem above the line (the gap) and 1rem below, as every card's actions */}
             <div className="divider-dashed flex justify-center pt-4">
