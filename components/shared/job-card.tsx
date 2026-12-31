@@ -7,6 +7,7 @@ import { ROLE_LABELS } from "@/lib/roles"
 import type { JobPosting } from "@/lib/types"
 
 import { JobStatusBadge } from "./job-status-badge"
+import { SkeletonText } from "./skeleton-text"
 
 // The whole card is the link; its text (title first) is what screen readers announce
 export function JobCard({ posting }: { posting: JobPosting }) {
@@ -47,5 +48,26 @@ export function JobCard({ posting }: { posting: JobPosting }) {
         </CardContent>
       </Card>
     </Link>
+  )
+}
+
+// The card while it loads, line for line
+export function JobCardSkeleton() {
+  return (
+    <Card className="w-full gap-0 py-0">
+      <CardContent className="flex flex-1 flex-col gap-2 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <SkeletonText className="w-24 text-xs" />
+          <span className="skeleton h-5 w-12 rounded-full" />
+        </div>
+        <SkeletonText className="w-3/4" />
+        <SkeletonText className="w-24" />
+        <SkeletonText className="w-36" />
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <SkeletonText className="w-20" />
+          <SkeletonText className="w-20" />
+        </div>
+      </CardContent>
+    </Card>
   )
 }

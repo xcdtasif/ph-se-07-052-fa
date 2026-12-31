@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { OutageStatusBadge } from "@/components/shared/outage-status-badge"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { formatDateTime } from "@/lib/format"
 import type { Outage } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -44,5 +45,20 @@ export function OutageRows({
         )
       })}
     </ul>
+  )
+}
+
+// The rows while they load
+export function OutageRowsSkeleton({ count, className }: { count: number; className?: string }) {
+  return (
+    <div className={cn("bg-card divide-y overflow-hidden rounded-xl border", className)}>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="flex flex-col gap-1.5 px-4 py-3">
+          <span className="skeleton h-5 w-20 rounded-full" />
+          <SkeletonText className="w-3/5 text-sm" />
+          <SkeletonText className="w-2/5 text-sm" />
+        </div>
+      ))}
+    </div>
   )
 }

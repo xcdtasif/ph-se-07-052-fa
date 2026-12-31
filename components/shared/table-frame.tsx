@@ -4,7 +4,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components
 import { cn } from "@/lib/utils"
 
 // A column's heading and fixed width; the one without a width takes what's left
-type TableColumn = { label: string; width: string | undefined }
+export type TableColumn = { label: string; width: string | undefined }
 
 /*
 A list's table in a card, its header row on the muted fill and its columns fixed by `columns`.

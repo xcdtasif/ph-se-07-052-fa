@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react"
 
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { dhakaDayOf, dhakaEndTimeOf, dhakaInstant, dhakaTimeOf, shiftDay } from "@/lib/dhaka"
 import type { Schedule, SlotStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -201,6 +202,46 @@ export function SlotTimeline({
         })}
       </ul>
       {legend && <SlotLegend />}
+    </div>
+  )
+}
+
+/*
+The tracks while their slots load: the real hour axis and lines, empty, with `labels` where the
+rows are already known, else `count` bars. Hidden on a phone, like the timeline
+*/
+export function SlotTimelineSkeleton({
+  count = 0,
+  labels,
+  legend = true,
+}: {
+  count?: number
+  labels?: { key: string; label: ReactNode }[]
+  legend?: boolean
+}) {
+  const rows =
+    labels ??
+    Array.from({ length: count }, (_, index) => ({
+      key: String(index),
+      label: <SkeletonText className="w-28" />,
+    }))
+
+  return (
+    <SlotTimeline
+      className="hidden animate-pulse md:flex"
+      legend={legend}
+      // No slots, so the day is never read
+      rows={rows.map((row) => ({ ...row, day: "", slots: [] }))}
+    />
+  )
+}
+
+// A day's slots on a phone while they load
+export function SlotListSkeleton() {
+  return (
+    <div className="bg-card flex h-12 items-center justify-between gap-4 rounded-xl border px-4 text-sm md:hidden">
+      <SkeletonText className="w-32" />
+      <span className="skeleton h-5 w-20 rounded-full" />
     </div>
   )
 }

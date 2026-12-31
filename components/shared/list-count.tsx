@@ -3,6 +3,7 @@ import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
 
 import { FadeWhileLinkPending } from "./scroll-link"
+import { SkeletonText } from "./skeleton-text"
 
 /*
 "Showing 1–10 of 42 users" above a filtered list, with Clear filters at the row's end only while a
@@ -46,6 +47,15 @@ export function ListCount({
           <FadeWhileLinkPending id={listId} />
         </Link>
       )}
+    </div>
+  )
+}
+
+// The row while the count loads
+export function ListCountSkeleton() {
+  return (
+    <div className="flex h-7 items-center">
+      <SkeletonText className="w-44 text-sm" />
     </div>
   )
 }
