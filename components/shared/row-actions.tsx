@@ -13,16 +13,11 @@ const IconsContext = createContext(false)
 // Whether this action sits in a table row's actions, drawn as an icon
 export const useRowIcons = () => use(IconsContext)
 
-/*
-A row action's small square button: outline, filled for the usual next step (`primary`), red for
-an action like Delete (`destructive`)
-*/
-export const rowIconClass = ({
-  destructive = false,
-  primary = false,
-}: { destructive?: boolean; primary?: boolean } = {}) =>
+// A row action's icon with no frame until hover, red for an action like Delete (`destructive`)
+export const rowIconClass = ({ destructive = false }: { destructive?: boolean } = {}) =>
   cn(
-    buttonVariants({ variant: primary ? "default" : "outline", size: "icon-xs" }),
+    buttonVariants({ variant: "ghost", size: "icon-xs" }),
+    "[&_svg:not([class*='size-'])]:size-4",
     destructive && "text-destructive hover:text-destructive",
   )
 
@@ -37,11 +32,11 @@ const IconOf = ({ icon }: { icon: ReactNode }) => (
 A table row's actions as icon buttons side by side, each named by `aria-label` and `title`, so
 the column stays narrow and every table's look alike. `children` are the actions (ActionDialog,
 ActionLink, or a dialog built on them such as ConfirmDialog); `label` names the group for screen
-readers, e.g. "Dhanmondi: actions"
+readers, e.g. "Dhanmondi: actions". -mx-1 lines the outer icons, not their hover frames, up with the column or card
 */
 export function RowActions({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex gap-3">
+    <div role="group" aria-label={label} className="-mx-1 flex gap-3">
       <IconsContext value>{children}</IconsContext>
     </div>
   )
@@ -53,20 +48,19 @@ type TriggerProps = {
   // The button outside a row, e.g. Add zone at the top of the page
   trigger: ReactElement
   destructive?: boolean
-  primary?: boolean
 }
 
 /*
 A dialog's trigger: its `icon` in a row's actions, else `trigger` labelled `label`. For a dialog
 that keeps its own open state; ActionDialog uses it too
 */
-export function ActionTrigger({ label, icon, trigger, destructive, primary }: TriggerProps) {
+export function ActionTrigger({ label, icon, trigger, destructive }: TriggerProps) {
   const icons = useRowIcons()
 
   return icons && icon ? (
     <DialogTrigger
       render={<button type="button" aria-label={label} title={label} />}
-      className={rowIconClass({ destructive, primary })}
+      className={rowIconClass({ destructive })}
     >
       <IconOf icon={icon} />
     </DialogTrigger>

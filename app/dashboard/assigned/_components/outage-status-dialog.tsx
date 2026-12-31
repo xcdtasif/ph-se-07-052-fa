@@ -73,22 +73,12 @@ type OutageStatusDialogProps = {
   step: OutageStep
 }
 
-/*
-The usual next step is the primary button: Start before work starts (restoring then is only for a
-temporary trip that cleared), Restore once it has
-*/
-const isNextStep = (outage: Outage, step: OutageStep) =>
-  step === "IN_PROGRESS" || outage.status !== "ASSIGNED"
-
 export function OutageStatusDialog(props: OutageStatusDialogProps) {
-  const variant = isNextStep(props.outage, props.step) ? "default" : "outline"
-
   return (
     <ActionDialog
       label={STEPS[props.step].trigger}
       icon={props.step === "IN_PROGRESS" ? <Play /> : <PlugZap />}
-      primary={variant === "default"}
-      trigger={<Button variant={variant} size="xs" />}
+      trigger={<Button variant="outline" size="xs" />}
     >
       {(close) => (
         <DialogContent className="grid-cols-1 sm:max-w-md">
