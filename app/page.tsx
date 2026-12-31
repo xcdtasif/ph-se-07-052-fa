@@ -11,6 +11,7 @@ import { SkeletonText } from "@/components/shared/skeleton-text"
 import { buttonVariants } from "@/components/ui/button"
 import { tokenRole } from "@/lib/auth-cookies"
 import { getCurrentUser } from "@/lib/auth-fetch"
+import { getConnectionHint } from "@/lib/connection-cookie"
 import { assignedHref, zoneReportsHref } from "@/lib/dashboard"
 import { getZones } from "@/lib/grid"
 import { getOpenJobPostings } from "@/lib/jobs"
@@ -139,17 +140,18 @@ async function Hero() {
   )
 }
 
-// Who's looking, by the token's cookie: known before the API answers, so only skeletons go by it
+/*
+Who's looking, by the token's and connection's cookies: known before the API answers, so only
+skeletons go by it. Someone with no connection gets the visitor's page
+*/
 const getViewer = async () => {
-  const token = (await cookies()).get("accessToken")?.value
+  const [cookieStore, { connected }] = await Promise.all([cookies(), getConnectionHint()])
+  const token = cookieStore.get("accessToken")?.value
 
-  return token ? (tokenRole(token) ?? "CUSTOMER") : "VISITOR"
+  return (token && tokenRole(token)) || (connected ? "CUSTOMER" : "VISITOR")
 }
 
-/*
-Shows the viewer's own hero shape while the user loads. A customer with no connection yet, who gets
-the visitor's hero, is the one it gets wrong
-*/
+// Shows the viewer's own hero shape while the user loads
 async function HeroShape() {
   const viewer = await getViewer()
 
@@ -184,7 +186,7 @@ async function BelowHero() {
       <h2 id="work-heading" className="text-2xl font-semibold tracking-tight">
         {WORK_TITLES[employee.role]}
       </h2>
-      <Suspense fallback={<RoleOverviewSkeleton user={me.data} role={employee.role} />}>
+      <Suspense fallback={<RoleOverviewSkeleton role={employee.role} />}>
         <RoleOverview user={me.data} role={employee.role} />
       </Suspense>
     </section>

@@ -23,6 +23,7 @@ import { ApiError } from "@/components/shared/api-error"
 import { LoadingArea } from "@/components/shared/loading-area"
 import type { ApiFailure } from "@/lib/api"
 import { authFetch } from "@/lib/auth-fetch"
+import { connectionHintOf, type ConnectionHint } from "@/lib/connection-hint"
 import {
   allPaymentsHref,
   applicationsHref,
@@ -43,6 +44,7 @@ import { CONNECTION_HREF, SERVICE_REQUEST_LABELS } from "@/lib/service-requests"
 import type { AdminStats, Schedule, ServiceRequest, User } from "@/lib/types"
 
 import { count, NeedsYou, NeedsYouSkeleton, type Need } from "./needs-you"
+import { RememberConnection } from "./remember-connection"
 import { skeletonValues, StatSections, type StatSection } from "./stat-cards"
 
 const GRID_HREF = "/dashboard/grid"
@@ -324,12 +326,14 @@ const SECTIONS: Record<DashboardRole, StatSection<string>[]> = {
 }
 
 // Reports need a connection, so a user without one sees only their applications
-const sectionsOf = (user: User, role: DashboardRole) =>
-  role === "PERSONAL" && !user.customer
+const sectionsOf = (role: DashboardRole, connected: boolean) =>
+  role === "PERSONAL" && !connected
     ? SECTIONS.PERSONAL.filter(({ title }) => title !== "Outage reports")
     : SECTIONS[role]
 
-type Loaded = { values: Record<string, ReactNode>; needs: Need[] } | { failure: ApiFailure }
+type Loaded =
+  | { values: Record<string, ReactNode>; needs: Need[]; connection?: ConnectionHint }
+  | { failure: ApiFailure }
 
 // Each list's total, from a page of one, under the same keys; or the first failure
 const totalsOf = async (
@@ -524,7 +528,7 @@ const personalValues = async (user: User): Promise<Loaded> => {
     ]),
   )
 
-  return { values: totals.values, needs }
+  return { values: totals.values, needs, connection: connectionHintOf(user, request) }
 }
 
 const loadValues = (user: User, role: DashboardRole): Promise<Loaded> => {
@@ -550,15 +554,22 @@ export async function RoleOverview({ user, role }: { user: User; role: Dashboard
 
   return (
     <div className="flex flex-col gap-10">
+      {loaded.connection && <RememberConnection hint={loaded.connection} />}
       <NeedsYou needs={loaded.needs} />
-      <StatSections sections={sectionsOf(user, role)} values={loaded.values} />
+      <StatSections sections={sectionsOf(role, user.customer !== null)} values={loaded.values} />
     </div>
   )
 }
 
-// The role's own cards, their figures still loading; without the user yet, all the role can have
-export function RoleOverviewSkeleton({ user, role }: { user?: User; role: DashboardRole }) {
-  const sections = user ? sectionsOf(user, role) : SECTIONS[role]
+// The role's own cards, their figures still loading; `connected` decides the personal side's
+export function RoleOverviewSkeleton({
+  role,
+  connected = true,
+}: {
+  role: DashboardRole
+  connected?: boolean
+}) {
+  const sections = sectionsOf(role, connected)
 
   return (
     <LoadingArea className="flex flex-col gap-10">

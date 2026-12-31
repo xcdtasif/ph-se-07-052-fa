@@ -3,11 +3,15 @@ import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { DetailList, DetailListSkeleton } from "@/components/shared/detail-list"
+import { FormCardSkeleton } from "@/components/shared/form-card-skeleton"
 import { LoadingArea } from "@/components/shared/loading-area"
 import { RequestStatusBadge } from "@/components/shared/request-status-badge"
+import { SkeletonButton } from "@/components/shared/skeleton-button"
 import { SkeletonText } from "@/components/shared/skeleton-text"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { authFetch, getCurrentUser } from "@/lib/auth-fetch"
+import { getConnectionHint } from "@/lib/connection-cookie"
+import { connectionHintOf, type ConnectionHint } from "@/lib/connection-hint"
 import { formatBdt, formatDateTime } from "@/lib/format"
 import { getAreas } from "@/lib/grid"
 import { FORM_COLUMN } from "@/lib/layout"
@@ -17,6 +21,7 @@ import { isOpenRequest, SERVICE_REQUEST_LABELS } from "@/lib/service-requests"
 import type { ServiceRequest, ServiceRequestType } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
+import { RememberConnection } from "../../_components/remember-connection"
 import {
   CancelRequestButton,
   ConnectionRequestForm,
@@ -97,6 +102,7 @@ async function ConnectionPanel() {
 
   return (
     <div className="flex flex-col gap-6">
+      <RememberConnection hint={connectionHintOf(me.data, newest)} />
       {customer ? (
         <Card>
           <CardHeader>
@@ -143,18 +149,48 @@ async function ConnectionPanel() {
   )
 }
 
-// A connection's card, what most people here have
-function ConnectionSkeleton() {
+/*
+What the cookie says the user has: their connection's card or the request form, and an open request's
+card, which takes the place of the form and of the connection's buttons
+*/
+function ConnectionSkeleton({ connected, openRequest }: ConnectionHint) {
   return (
-    <LoadingArea>
-      <Card>
-        <CardHeader>
-          <SkeletonText className="w-32 text-base leading-snug" />
-        </CardHeader>
-        <CardContent>
-          <DetailListSkeleton count={5} />
-        </CardContent>
-      </Card>
+    <LoadingArea className="flex flex-col gap-6">
+      {connected && (
+        <Card>
+          <CardHeader>
+            <SkeletonText className="w-32 text-base leading-snug" />
+          </CardHeader>
+          <CardContent>
+            <DetailListSkeleton count={5} />
+          </CardContent>
+          {!openRequest && (
+            <CardFooter className="flex flex-wrap justify-center gap-3">
+              {["Move", "Change meter", "Disconnect"].map((label) => (
+                <SkeletonButton key={label} label={label} size="sm" className="text-sm" />
+              ))}
+            </CardFooter>
+          )}
+        </Card>
+      )}
+      {!connected && !openRequest && (
+        <FormCardSkeleton fields={4} titleWidth="w-40" button="Request a connection" fee />
+      )}
+      {openRequest && (
+        <Card>
+          <CardHeader className="flex items-center justify-between gap-4">
+            <SkeletonText className="w-40 text-base leading-snug" />
+            <span className="skeleton h-5 w-20 rounded-full" />
+          </CardHeader>
+          <CardContent>
+            {/* A connected customer's request has a reason rather than an address, but for a move */}
+            <DetailListSkeleton count={connected ? 5 : 6} />
+          </CardContent>
+          <CardFooter className="flex justify-center">
+            <SkeletonButton label="Cancel request" size="sm" className="text-sm" />
+          </CardFooter>
+        </Card>
+      )}
     </LoadingArea>
   )
 }
@@ -165,11 +201,15 @@ async function History({ searchParams }: Pick<PageProps<"/dashboard/connection">
   return <RequestHistory page={page} />
 }
 
-export default function ConnectionPage({ searchParams }: PageProps<"/dashboard/connection">) {
+// Reads the cookie, so the skeletons have the user's own shape before the API answers
+async function ConnectionShape({
+  searchParams,
+}: Pick<PageProps<"/dashboard/connection">, "searchParams">) {
+  const hint = await getConnectionHint()
+
   return (
-    // One column, like the account page
-    <section className={cn(FORM_COLUMN, "flex flex-col gap-6")}>
-      <Suspense fallback={<ConnectionSkeleton />}>
+    <>
+      <Suspense fallback={<ConnectionSkeleton {...hint} />}>
         <ConnectionPanel />
       </Suspense>
 
@@ -179,11 +219,23 @@ export default function ConnectionPage({ searchParams }: PageProps<"/dashboard/c
         </h2>
         {/* A page change jumps here, to the top of the table */}
         <div id="requests" className="jump-target-4">
-          <Suspense fallback={<RequestHistorySkeleton />}>
+          <Suspense fallback={<RequestHistorySkeleton connected={hint.connected} />}>
             <History searchParams={searchParams} />
           </Suspense>
         </div>
       </section>
+    </>
+  )
+}
+
+export default function ConnectionPage({ searchParams }: PageProps<"/dashboard/connection">) {
+  return (
+    // One column, like the account page
+    <section className={cn(FORM_COLUMN, "flex flex-col gap-6")}>
+      {/* The shape comes with the request; this keeps the footer from showing and moving */}
+      <Suspense fallback={<div className="min-h-dvh" />}>
+        <ConnectionShape searchParams={searchParams} />
+      </Suspense>
     </section>
   )
 }

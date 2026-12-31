@@ -21,8 +21,8 @@ import {
 } from "@/components/shared/slot-timeline"
 import { UrlFilters, UrlFiltersSkeleton } from "@/components/shared/url-filters"
 import { apiFetch } from "@/lib/api"
-import { tokenRole } from "@/lib/auth-cookies"
 import { getCurrentUser } from "@/lib/auth-fetch"
+import { getConnectionHint } from "@/lib/connection-cookie"
 import { dhakaDayOf, dhakaEndTimeOf, dhakaTimeOf, formatDay, shiftDay } from "@/lib/dhaka"
 import { getAreas } from "@/lib/grid"
 import { getZoneDay, type ZoneFeeders, zonesOf } from "@/lib/schedules"
@@ -329,17 +329,19 @@ async function ScheduleView({ searchParams }: Pick<PageProps<"/schedules">, "sea
 
 /*
 Shows the right skeleton while the view loads: a week when an area is picked or remembered, or for a
-customer, who has their own; else today by zone. All read from the request, before the API answers.
-A customer with no connection yet is the one it gets wrong
+connected customer, who has their own; else today by zone. All read from the request, before the API answers
 */
 async function ScheduleShape({ searchParams }: Pick<PageProps<"/schedules">, "searchParams">) {
-  const [query, areas, cookieStore] = await Promise.all([searchParams, getAreas(), cookies()])
-  const token = cookieStore.get("accessToken")?.value
+  const [query, areas, cookieStore, { connected }] = await Promise.all([
+    searchParams,
+    getAreas(),
+    cookies(),
+    getConnectionHint(),
+  ])
   const zoneId = idSchema.parse(first(query.zoneId))
-  const ownArea = Boolean(token) && !tokenRole(token ?? "")
   const week =
     idSchema.parse(first(query.areaId)) ??
-    (!zoneId && (cookieStore.has(SCHEDULE_AREA_COOKIE) || ownArea))
+    (!zoneId && (cookieStore.has(SCHEDULE_AREA_COOKIE) || connected))
   const all = areas.success ? areas.data : []
   const zone = zonesOf(all).find(({ id }) => id === zoneId)
 

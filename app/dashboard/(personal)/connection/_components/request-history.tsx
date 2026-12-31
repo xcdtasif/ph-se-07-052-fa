@@ -30,7 +30,19 @@ function HistoryFrame({ children }: { children: ReactNode }) {
   )
 }
 
-export function RequestHistorySkeleton() {
+// Someone with no connection has rarely asked before, so theirs is the empty list's shape
+export function RequestHistorySkeleton({ connected }: { connected: boolean }) {
+  if (!connected) {
+    return (
+      <LoadingArea>
+        <div className="empty-state flex flex-col items-center gap-3">
+          <span className="skeleton size-8 rounded-lg" />
+          <SkeletonText className="w-36" />
+        </div>
+      </LoadingArea>
+    )
+  }
+
   return (
     <LoadingArea>
       <Card className="gap-0 divide-y py-0">

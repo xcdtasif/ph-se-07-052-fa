@@ -3,9 +3,8 @@ import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { DetailList, DetailListSkeleton } from "@/components/shared/detail-list"
+import { FormCardSkeleton } from "@/components/shared/form-card-skeleton"
 import { PageHeader } from "@/components/shared/page-header"
-import { SkeletonButton } from "@/components/shared/skeleton-button"
-import { SkeletonText } from "@/components/shared/skeleton-text"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { FORM_COLUMN } from "@/lib/layout"
@@ -75,48 +74,6 @@ async function AccountDetails() {
         </CardContent>
       </Card>
     </>
-  )
-}
-
-/*
-A form card while it loads: its title, a label and input per field, the button right under them,
-and the password card's note under that (its question, then its link on a line of its own)
-*/
-function FormCardSkeleton({
-  fields,
-  titleWidth,
-  button,
-  note = false,
-}: {
-  fields: number
-  titleWidth: string
-  // The submit button's label, which sizes its skeleton
-  button: string
-  note?: boolean
-}) {
-  return (
-    <Card aria-hidden="true">
-      <CardHeader>
-        <SkeletonText className={`${titleWidth} text-base leading-snug`} />
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        {Array.from({ length: fields }, (_, index) => (
-          <div key={index} className="flex flex-col gap-2">
-            <SkeletonText className="w-24 leading-snug" />
-            <div className="skeleton h-8 rounded-lg" />
-          </div>
-        ))}
-        <div className="flex justify-center">
-          <SkeletonButton label={button} size="sm" className="text-sm" />
-        </div>
-        {note && (
-          <div className="flex flex-col items-center">
-            <SkeletonText className="w-60 text-sm" />
-            <SkeletonText className="w-32 text-sm" />
-          </div>
-        )}
-      </CardContent>
-    </Card>
   )
 }
 

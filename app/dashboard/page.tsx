@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { ApiError } from "@/components/shared/api-error"
 import { tokenRole } from "@/lib/auth-cookies"
 import { getCurrentUser } from "@/lib/auth-fetch"
+import { getConnectionHint } from "@/lib/connection-cookie"
 import { dashboardRoleOf } from "@/lib/dashboard"
 import { getDashboardView } from "@/lib/dashboard-view"
 
@@ -28,25 +29,30 @@ async function RoleDashboard() {
   const role = dashboardRoleOf(me.data, view)
 
   return (
-    <Suspense fallback={<RoleOverviewSkeleton user={me.data} role={role} />}>
+    <Suspense fallback={<RoleOverviewSkeleton role={role} connected={me.data.customer !== null} />}>
       <RoleOverview user={me.data} role={role} />
     </Suspense>
   )
 }
 
 /*
-Shows the role's own cards while the user loads, by the role in the token's cookie, so they're there
-before the API answers. Only the skeleton goes by it; the overview reads the user
+Shows the role's own cards while the user loads, by the role in the token's cookie and the
+connection's, so they're there before the API answers. Only the skeleton goes by them; the overview
+reads the user
 */
 async function OverviewShape() {
-  const [cookieStore, view] = await Promise.all([cookies(), getDashboardView()])
+  const [cookieStore, view, { connected }] = await Promise.all([
+    cookies(),
+    getDashboardView(),
+    getConnectionHint(),
+  ])
   const token = cookieStore.get("accessToken")?.value
   const employeeRole = token ? tokenRole(token) : undefined
   const role =
     employeeRole === "ADMIN" || view === "work" ? (employeeRole ?? "PERSONAL") : "PERSONAL"
 
   return (
-    <Suspense fallback={<RoleOverviewSkeleton role={role} />}>
+    <Suspense fallback={<RoleOverviewSkeleton role={role} connected={connected} />}>
       <RoleDashboard />
     </Suspense>
   )

@@ -7,6 +7,7 @@ import { apiFetch } from "@/lib/api"
 import { clearAuthCookies, setAuthCookies } from "@/lib/auth-cookies"
 import { authFetch } from "@/lib/auth-fetch"
 import { getClientIp } from "@/lib/client-ip"
+import { setConnectionHint } from "@/lib/connection-cookie"
 import { resetDashboardView } from "@/lib/dashboard-view"
 import { formText, invalid, toFormError, type FormState } from "@/lib/form"
 import type { AuthResponse } from "@/lib/types"
@@ -43,6 +44,7 @@ const startSession = async <Field extends string>(
   await setAuthCookies(result.data)
   // An employee's dashboard opens on their work after every login
   await resetDashboardView()
+  await setConnectionHint(result.data.user)
 
   return { success: true, message: result.message }
 }
