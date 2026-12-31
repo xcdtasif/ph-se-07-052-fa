@@ -5,12 +5,12 @@ schedule and follow outages until the power is back. Customers request connectio
 outages, technicians fix them, Zone Managers run their zone, and admins run the company and its
 hiring. Built with Next.js on the [GridLine API](https://github.com/xcdtasif/ph-se-07-052-ba).
 
-| Link         | URL                                                            |
-| ------------ | -------------------------------------------------------------- |
-| Live site    | <https://ph-se-07-052-fa.vercel.app>                           |
-| Live API     | <https://ph-se-07-052-ba.vercel.app>                           |
-| API docs     | <https://documenter.getpostman.com/view/55697110/2sBYPzXBYC>   |
-| Backend repo | [ph-se-07-052-ba](https://github.com/xcdtasif/ph-se-07-052-ba) |
+| Link         | URL                                                          |
+| ------------ | ------------------------------------------------------------ |
+| Live site    | <https://ph-se-07-052-fa.vercel.app>                         |
+| Live API     | <https://ph-se-07-052-ba.vercel.app>                         |
+| API docs     | <https://documenter.getpostman.com/view/55697110/2sBYPzXBYC> |
+| Backend repo | <https://github.com/xcdtasif/ph-se-07-052-ba>                |
 
 ## Demo Accounts
 
