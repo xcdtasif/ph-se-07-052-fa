@@ -1,14 +1,16 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Loader } from "@/components/shared/loader"
-import { reportStatusLabel } from "@/components/shared/report-status-badge"
-import { StatusFilterSkeleton } from "@/components/shared/status-filter"
 import { parseStatus } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
 import { OUTAGE_REPORT_STATUSES } from "@/lib/types"
 
-import { ZoneReportStatusFilter, ZoneReports } from "./_components/zone-reports"
+import {
+  ZoneReportStatusFilter,
+  ZoneReports,
+  ZoneReportsSkeleton,
+} from "./_components/zone-reports"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Outage reports",
@@ -30,20 +32,10 @@ async function ReportsList({
       <ZoneReportStatusFilter status={status} />
       {/* A page change jumps here, to the top of the table */}
       <div id="reports" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<ZoneReportsSkeleton />}>
           <ZoneReports page={page} status={status} />
         </Suspense>
       </div>
-    </div>
-  )
-}
-
-// The first load: the status pills' row too, so the table doesn't move down when it arrives
-function ReportsPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <StatusFilterSkeleton statuses={OUTAGE_REPORT_STATUSES} statusLabel={reportStatusLabel} />
-      <Loader />
     </div>
   )
 }
@@ -55,7 +47,7 @@ Managers only: the backend refuses anyone else, and the error shows in place
 export default function ZoneReportsPage({ searchParams }: PageProps<"/dashboard/zone-reports">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<ReportsPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <ReportsList searchParams={searchParams} />
       </Suspense>
     </section>

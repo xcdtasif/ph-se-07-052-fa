@@ -3,14 +3,14 @@ import { Suspense } from "react"
 import { z } from "zod"
 
 import { ApiError } from "@/components/shared/api-error"
-import { Loader } from "@/components/shared/loader"
 import { UrlFilters, type FilterDate, type FilterSelect } from "@/components/shared/url-filters"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { isAdmin, type AnalyticsFilters } from "@/lib/dashboard"
 import { dhakaDayOf, shiftDay } from "@/lib/dhaka"
 import { getZones } from "@/lib/grid"
 
-import { OutageAnalytics } from "./_components/outage-analytics"
+import { OutageAnalytics, OutageAnalyticsSkeleton } from "./_components/outage-analytics"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Analytics",
@@ -114,7 +114,7 @@ async function AnalyticsView({
       />
       <div id="analytics">
         {validRange(filters) ? (
-          <Suspense fallback={<Loader />}>
+          <Suspense fallback={<OutageAnalyticsSkeleton byZone={admin && !filters.zoneId} />}>
             <OutageAnalytics filters={filters} />
           </Suspense>
         ) : (
@@ -135,8 +135,7 @@ outages, causes, reports and the areas off longest, and for the whole company ea
 export default function AnalyticsPage({ searchParams }: PageProps<"/dashboard/analytics">) {
   return (
     <section className="flex flex-col gap-6">
-      {/* The loader until the session says whose view it is: an admin also gets a zone picker */}
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<Loading />}>
         <AnalyticsView searchParams={searchParams} />
       </Suspense>
     </section>

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { cn } from "@/lib/utils"
 
 // One figure on an overview: its label and icon, what it counts, and the list it opens, if any
@@ -85,3 +86,9 @@ export function StatSections<Key extends string>({
     </div>
   )
 }
+
+// Figures on their way: their cards' real labels and notes, with a bar for each number
+export const skeletonValues = <Key extends string>(stats: Stat<Key>[]) =>
+  Object.fromEntries(
+    stats.map(({ key }) => [key, <SkeletonText key={key} className="w-16" />]),
+  ) as Record<Key, ReactNode>

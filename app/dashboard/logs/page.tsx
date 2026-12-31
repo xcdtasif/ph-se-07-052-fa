@@ -3,18 +3,13 @@ import { Suspense } from "react"
 import { z } from "zod"
 
 import { AdminOnly } from "@/components/shared/admin-only"
-import { Loader } from "@/components/shared/loader"
-import {
-  UrlFilters,
-  UrlFiltersSkeleton,
-  type FilterDate,
-  type FilterSelect,
-} from "@/components/shared/url-filters"
+import { UrlFilters, type FilterDate, type FilterSelect } from "@/components/shared/url-filters"
 import type { AuditLogFilters } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
 import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from "@/lib/types"
 
-import { AuditLogs, sentenceCase } from "./_components/audit-logs"
+import { AuditLogs, sentenceCase, AuditLogsSkeleton } from "./_components/audit-logs"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Audit log",
@@ -85,20 +80,10 @@ async function LogsList({ searchParams }: Pick<PageProps<"/dashboard/logs">, "se
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="logs" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<AuditLogsSkeleton />}>
           <AuditLogs page={page} filters={filters} />
         </Suspense>
       </div>
-    </div>
-  )
-}
-
-// The first load: the filters' box too, so the table doesn't move down when it arrives
-function LogsPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <UrlFiltersSkeleton selects={4} search={false} />
-      <Loader />
     </div>
   )
 }
@@ -110,7 +95,7 @@ render before the list, so anyone else gets the refusal up front
 export default function LogsPage({ searchParams }: PageProps<"/dashboard/logs">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<LogsPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <AdminOnly>
           <LogsList searchParams={searchParams} />
         </AdminOnly>

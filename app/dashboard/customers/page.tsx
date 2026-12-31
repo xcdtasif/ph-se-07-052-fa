@@ -3,13 +3,13 @@ import { Suspense } from "react"
 import { z } from "zod"
 
 import { ApiError } from "@/components/shared/api-error"
-import { Loader } from "@/components/shared/loader"
-import { UrlFilters, UrlFiltersSkeleton } from "@/components/shared/url-filters"
+import { UrlFilters } from "@/components/shared/url-filters"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { getAreas } from "@/lib/grid"
 import { parsePage } from "@/lib/pagination"
 
-import { ZoneCustomers } from "./_components/zone-customers"
+import { ZoneCustomers, ZoneCustomersSkeleton } from "./_components/zone-customers"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Customers",
@@ -65,20 +65,10 @@ async function CustomersList({
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="customers" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<ZoneCustomersSkeleton />}>
           <ZoneCustomers page={page} search={search} areaId={areaId} />
         </Suspense>
       </div>
-    </div>
-  )
-}
-
-// The first load: the filters' box too, so the table doesn't move down when it arrives
-function CustomersPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <UrlFiltersSkeleton selects={1} />
-      <Loader />
     </div>
   )
 }
@@ -90,7 +80,7 @@ only: the backend refuses anyone else, and the error shows in place
 export default function CustomersPage({ searchParams }: PageProps<"/dashboard/customers">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<CustomersPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <CustomersList searchParams={searchParams} />
       </Suspense>
     </section>

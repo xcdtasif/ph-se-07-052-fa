@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { ListEmptyState } from "@/components/shared/empty-state"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { Pagination } from "@/components/shared/pagination"
 import {
   RequestStatusBadge,
@@ -10,6 +11,7 @@ import {
   requestStatusLabel,
 } from "@/components/shared/request-status-badge"
 import { RowActions } from "@/components/shared/row-actions"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { StatusFilter } from "@/components/shared/status-filter"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -48,6 +50,16 @@ function RequestsFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-268">
       {children}
     </TableFrame>
+  )
+}
+
+export function ZoneRequestsSkeleton() {
+  return (
+    <LoadingArea>
+      <RequestsFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </RequestsFrame>
+    </LoadingArea>
   )
 }
 

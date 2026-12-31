@@ -1,9 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Loader } from "@/components/shared/loader"
-import { outageStatusLabel } from "@/components/shared/outage-status-badge"
-import { StatusFilterSkeleton } from "@/components/shared/status-filter"
+import { SkeletonButton } from "@/components/shared/skeleton-button"
 import { parseStatus } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
 import { OUTAGE_STATUSES } from "@/lib/types"
@@ -12,7 +10,9 @@ import {
   ConfirmOutageAction,
   ZoneOutageStatusFilter,
   ZoneOutages,
+  ZoneOutagesSkeleton,
 } from "./_components/zone-outages"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Outages",
@@ -34,28 +34,17 @@ async function OutagesList({
       <ZoneOutageStatusFilter
         status={status}
         action={
-          // It can be left out (a lookup fails), so nothing holds its place
-          <Suspense fallback={null}>
+          <Suspense fallback={<SkeletonButton label="Confirm outage" size="sm" />}>
             <ConfirmOutageAction />
           </Suspense>
         }
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="outages" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<ZoneOutagesSkeleton />}>
           <ZoneOutages page={page} status={status} />
         </Suspense>
       </div>
-    </div>
-  )
-}
-
-// The first load: the status pills' row too, so the table doesn't move down when it arrives
-function OutagesPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <StatusFilterSkeleton statuses={OUTAGE_STATUSES} statusLabel={outageStatusLabel} />
-      <Loader />
     </div>
   )
 }
@@ -67,7 +56,7 @@ starts, and to confirm one no customer has reported yet. Zone Managers only: the
 export default function ZoneOutagesPage({ searchParams }: PageProps<"/dashboard/zone-outages">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<OutagesPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <OutagesList searchParams={searchParams} />
       </Suspense>
     </section>

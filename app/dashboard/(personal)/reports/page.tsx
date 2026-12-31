@@ -4,9 +4,6 @@ import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { EmptyState } from "@/components/shared/empty-state"
-import { Loader } from "@/components/shared/loader"
-import { reportStatusLabel } from "@/components/shared/report-status-badge"
-import { StatusFilterSkeleton } from "@/components/shared/status-filter"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { parseStatus } from "@/lib/dashboard"
 import { getAreas } from "@/lib/grid"
@@ -14,8 +11,9 @@ import { parsePage } from "@/lib/pagination"
 import { CONNECTION_HREF } from "@/lib/service-requests"
 import { OUTAGE_REPORT_STATUSES } from "@/lib/types"
 
-import { MyReports, ReportStatusFilter } from "./_components/my-reports"
+import { MyReports, ReportStatusFilter, MyReportsSkeleton } from "./_components/my-reports"
 import { ReportDialog } from "./_components/report-dialog"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Outage reports",
@@ -80,7 +78,7 @@ async function ReportsList({
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="reports" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<MyReportsSkeleton />}>
           <MyReports page={page} status={status} />
         </Suspense>
       </div>
@@ -88,20 +86,10 @@ async function ReportsList({
   )
 }
 
-// The first load: the status pills' row too, so the table doesn't move down when it arrives
-function ReportsPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <StatusFilterSkeleton statuses={OUTAGE_REPORT_STATUSES} statusLabel={reportStatusLabel} />
-      <Loader />
-    </div>
-  )
-}
-
 export default function ReportsPage({ searchParams }: PageProps<"/dashboard/reports">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<ReportsPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <ReportsList searchParams={searchParams} />
       </Suspense>
     </section>

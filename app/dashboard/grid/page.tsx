@@ -6,14 +6,13 @@ import { AdminOnly } from "@/components/shared/admin-only"
 import { ApiError } from "@/components/shared/api-error"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { EmptyState } from "@/components/shared/empty-state"
-import { Loader } from "@/components/shared/loader"
 import { authFetch } from "@/lib/auth-fetch"
 import { FORM_COLUMN } from "@/lib/layout"
 import type { Area, Feeder, Zone } from "@/lib/types"
-import { cn } from "@/lib/utils"
 
 import { GridDialog } from "./_components/grid-dialog"
 import { GridRowActions } from "./_components/grid-row-actions"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Grid",
@@ -133,8 +132,8 @@ The grid is public, so anyone else gets the refusal the admin endpoints would gi
 */
 export default function GridPage() {
   return (
-    <section className={cn(FORM_COLUMN, "flex flex-col gap-6")}>
-      <Suspense fallback={<Loader />}>
+    <section className={FORM_COLUMN}>
+      <Suspense fallback={<Loading />}>
         <AdminOnly>
           <Grid />
         </AdminOnly>

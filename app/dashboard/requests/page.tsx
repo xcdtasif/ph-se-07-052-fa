@@ -1,14 +1,16 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Loader } from "@/components/shared/loader"
-import { requestStatusLabel } from "@/components/shared/request-status-badge"
-import { StatusFilterSkeleton } from "@/components/shared/status-filter"
 import { parseStatus } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
 import { SERVICE_REQUEST_STATUSES } from "@/lib/types"
 
-import { RequestStatusFilter, ZoneRequests } from "./_components/zone-requests"
+import {
+  RequestStatusFilter,
+  ZoneRequests,
+  ZoneRequestsSkeleton,
+} from "./_components/zone-requests"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Service requests",
@@ -30,20 +32,10 @@ async function RequestsList({
       <RequestStatusFilter status={status} />
       {/* A page change jumps here, to the top of the table */}
       <div id="requests" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<ZoneRequestsSkeleton />}>
           <ZoneRequests page={page} status={status} />
         </Suspense>
       </div>
-    </div>
-  )
-}
-
-// The first load: the status pills' row too, so the table doesn't move down when it arrives
-function RequestsPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <StatusFilterSkeleton statuses={SERVICE_REQUEST_STATUSES} statusLabel={requestStatusLabel} />
-      <Loader />
     </div>
   )
 }
@@ -56,7 +48,7 @@ place
 export default function RequestsPage({ searchParams }: PageProps<"/dashboard/requests">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<RequestsPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <RequestsList searchParams={searchParams} />
       </Suspense>
     </section>

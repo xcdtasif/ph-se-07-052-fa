@@ -5,12 +5,14 @@ import type { ReactNode } from "react"
 import { ApiError } from "@/components/shared/api-error"
 import { applicationStatusLabel } from "@/components/shared/application-status-badge"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
-import { ListCount } from "@/components/shared/list-count"
+import { ListCount, ListCountSkeleton } from "@/components/shared/list-count"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { outageStatusLabel } from "@/components/shared/outage-status-badge"
 import { Pagination } from "@/components/shared/pagination"
 import { paymentStatusLabel } from "@/components/shared/payment-status-badge"
 import { reportStatusLabel } from "@/components/shared/report-status-badge"
 import { requestStatusLabel } from "@/components/shared/request-status-badge"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { TableFrame } from "@/components/shared/table-frame"
 import { buttonVariants } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -59,6 +61,17 @@ function LogsFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-272" wrap>
       {children}
     </TableFrame>
+  )
+}
+
+export function AuditLogsSkeleton() {
+  return (
+    <LoadingArea className="flex flex-col gap-6">
+      <ListCountSkeleton />
+      <LogsFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </LogsFrame>
+    </LoadingArea>
   )
 }
 

@@ -128,3 +128,38 @@ export function DailyChart({ days }: { days: { date: string; outages: number }[]
     </ChartContainer>
   )
 }
+
+// A list's bars while they load, at its height, each a little shorter than the one above
+export function BarListSkeleton({ rows }: { rows: number }) {
+  return (
+    <div>
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="flex items-center" style={{ height: ROW_HEIGHT }}>
+          <div className="shrink-0" style={{ width: LABEL_WIDTH }}>
+            <div className="skeleton h-3 w-24 rounded-sm" />
+          </div>
+          <div
+            className="skeleton h-2.5 rounded-sm"
+            style={{ width: `${Math.max(10, 50 - index * 8)}%` }}
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const COLUMN_HEIGHTS = [35, 60, 45, 80, 30, 55, 70, 40, 90, 50, 65, 35]
+
+export function DailyChartSkeleton() {
+  return (
+    <div className="flex h-56 items-end gap-2 pb-8 sm:gap-4">
+      {COLUMN_HEIGHTS.map((height, index) => (
+        <div
+          key={index}
+          className="skeleton flex-1 rounded-t-sm"
+          style={{ height: `${height}%` }}
+        />
+      ))}
+    </div>
+  )
+}

@@ -3,7 +3,6 @@ import { Suspense } from "react"
 import { z } from "zod"
 
 import { ApiError } from "@/components/shared/api-error"
-import { Loader } from "@/components/shared/loader"
 import { paymentStatusLabel } from "@/components/shared/payment-status-badge"
 import { UrlFilters, type FilterDate, type FilterSelect } from "@/components/shared/url-filters"
 import { getCurrentUser } from "@/lib/auth-fetch"
@@ -11,8 +10,13 @@ import { isAdmin, parseStatus } from "@/lib/dashboard"
 import { parsePage } from "@/lib/pagination"
 import { PAYMENT_STATUSES } from "@/lib/types"
 
-import { AdminPayments, type PaymentFilters } from "./_components/admin-payments"
-import { MyPayments, PaymentStatusFilter } from "./_components/my-payments"
+import {
+  AdminPayments,
+  AdminPaymentsSkeleton,
+  type PaymentFilters,
+} from "./_components/admin-payments"
+import { MyPayments, MyPaymentsSkeleton, PaymentStatusFilter } from "./_components/my-payments"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Payments",
@@ -70,7 +74,7 @@ function AllPayments({ query }: { query: Query }) {
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="payments" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<AdminPaymentsSkeleton />}>
           <AdminPayments page={page} filters={filters} />
         </Suspense>
       </div>
@@ -88,7 +92,7 @@ function OwnPayments({ query }: { query: Query }) {
       <PaymentStatusFilter status={status} />
       {/* A page change jumps here, to the top of the table */}
       <div id="payments" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<MyPaymentsSkeleton />}>
           <MyPayments page={page} status={status} />
         </Suspense>
       </div>
@@ -119,8 +123,7 @@ hold a connection) sees every payment; anyone else sees theirs
 export default function PaymentsPage({ searchParams }: PageProps<"/dashboard/payments">) {
   return (
     <section className="flex flex-col gap-6">
-      {/* A payer's view or the admin's, which isn't known until the session is */}
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<Loading />}>
         <PaymentsList searchParams={searchParams} />
       </Suspense>
     </section>

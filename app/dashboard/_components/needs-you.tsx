@@ -1,6 +1,8 @@
 import { ChevronRight } from "lucide-react"
 import Link from "next/link"
 
+import { SkeletonText } from "@/components/shared/skeleton-text"
+
 // One thing waiting for the user: a sentence, and the list or page where they act on it
 export type Need = { text: string; href: string }
 
@@ -40,5 +42,17 @@ export function NeedsYou({ needs }: { needs: Need[] }) {
         )}
       </div>
     </section>
+  )
+}
+
+// How many lines there'll be isn't known, so it holds the place of one, the fewest there can be
+export function NeedsYouSkeleton() {
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-lg font-semibold tracking-tight">Needs you</h2>
+      <div className="bg-card rounded-xl border px-4 py-3">
+        <SkeletonText className="w-56 text-sm" />
+      </div>
+    </div>
   )
 }

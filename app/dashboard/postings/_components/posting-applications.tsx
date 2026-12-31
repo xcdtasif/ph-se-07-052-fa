@@ -9,8 +9,11 @@ import {
 } from "@/components/shared/application-status-badge"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { ListEmptyState } from "@/components/shared/empty-state"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { Pagination } from "@/components/shared/pagination"
 import { RowActions } from "@/components/shared/row-actions"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { StatusFilter } from "@/components/shared/status-filter"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -50,6 +53,16 @@ function ApplicationsFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-264">
       {children}
     </TableFrame>
+  )
+}
+
+export function PostingApplicationsSkeleton() {
+  return (
+    <LoadingArea>
+      <ApplicationsFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </ApplicationsFrame>
+    </LoadingArea>
   )
 }
 
@@ -97,6 +110,16 @@ export async function PostingSummary({ postingId }: { postingId: string }) {
         {filled !== null && `, ${filled} filled`}
       </p>
     </div>
+  )
+}
+
+// At a one-line title's height
+export function PostingSummarySkeleton() {
+  return (
+    <LoadingArea className="flex flex-col gap-1">
+      <SkeletonText className="w-56 text-lg" />
+      <SkeletonText className="w-72 max-w-full text-sm" />
+    </LoadingArea>
   )
 }
 

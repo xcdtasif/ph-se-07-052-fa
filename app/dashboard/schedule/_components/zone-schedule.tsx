@@ -2,13 +2,16 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
-import { Loader } from "@/components/shared/loader"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { RowActions } from "@/components/shared/row-actions"
 import { SkeletonButton } from "@/components/shared/skeleton-button"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { SlotStatusBadge } from "@/components/shared/slot-status-badge"
 import {
   SlotLegend,
   SlotTimeline,
+  SlotTimelineSkeleton,
   slotsTouching,
   slotTimes,
   type TimelineBlock,
@@ -61,9 +64,10 @@ function DayHeading({ children, action }: { children: ReactNode; action?: ReactN
   )
 }
 
+// Two feeders with two slots each, on every day
 export function ZoneScheduleSkeleton() {
   return (
-    <div className="flex flex-col gap-8" aria-hidden="true">
+    <LoadingArea className="flex flex-col gap-8">
       {/* The weeks' buttons, then the legend (from md) and Add slot at the row's end */}
       <div className="flex items-center gap-4">
         {/* Each sized by its real label, in transparent text, so the row doesn't shift */}
@@ -79,9 +83,18 @@ export function ZoneScheduleSkeleton() {
           <SkeletonButton label="Add slot" size="sm" />
         </div>
       </div>
-      {/* The days' timelines vary with the zone's feeders, so the week shows as loading */}
-      <Loader />
-    </div>
+      {Array.from({ length: WEEK_DAYS }, (_, day) => (
+        <div key={day} className="flex flex-col gap-3">
+          <DayHeading>
+            <SkeletonText className="w-32" />
+          </DayHeading>
+          <SlotTimelineSkeleton count={2} legend={false} />
+          <SlotsFrame className="md:hidden">
+            <SkeletonRows columns={COLUMNS} count={4} />
+          </SlotsFrame>
+        </div>
+      ))}
+    </LoadingArea>
   )
 }
 

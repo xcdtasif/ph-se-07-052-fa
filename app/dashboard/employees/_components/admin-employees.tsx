@@ -4,10 +4,12 @@ import type { ReactNode } from "react"
 import { ApiError } from "@/components/shared/api-error"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
 import { ListEmptyState, noMatches } from "@/components/shared/empty-state"
-import { ListCount } from "@/components/shared/list-count"
+import { ListCount, ListCountSkeleton } from "@/components/shared/list-count"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { OutageStatusBadge } from "@/components/shared/outage-status-badge"
 import { Pagination } from "@/components/shared/pagination"
 import { RowActions } from "@/components/shared/row-actions"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { authFetch } from "@/lib/auth-fetch"
@@ -41,6 +43,17 @@ function EmployeesFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-260">
       {children}
     </TableFrame>
+  )
+}
+
+export function AdminEmployeesSkeleton() {
+  return (
+    <LoadingArea className="flex flex-col gap-6">
+      <ListCountSkeleton />
+      <EmployeesFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </EmployeesFrame>
+    </LoadingArea>
   )
 }
 

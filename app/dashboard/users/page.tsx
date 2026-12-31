@@ -3,13 +3,13 @@ import { Suspense } from "react"
 import { z } from "zod"
 
 import { AdminOnly } from "@/components/shared/admin-only"
-import { Loader } from "@/components/shared/loader"
-import { UrlFilters, UrlFiltersSkeleton, type FilterSelect } from "@/components/shared/url-filters"
+import { UrlFilters, type FilterSelect } from "@/components/shared/url-filters"
 import { parsePage } from "@/lib/pagination"
 import { ROLE_LABELS } from "@/lib/roles"
 import { USER_ROLES, type UserRole } from "@/lib/types"
 
-import { AdminUsers } from "./_components/admin-users"
+import { AdminUsers, AdminUsersSkeleton } from "./_components/admin-users"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Users",
@@ -81,20 +81,10 @@ async function UsersList({ searchParams }: Pick<PageProps<"/dashboard/users">, "
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="users" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<AdminUsersSkeleton />}>
           <AdminUsers page={page} filters={filters} />
         </Suspense>
       </div>
-    </div>
-  )
-}
-
-// The first load: the filters' box too, so the table doesn't move down when it arrives
-function UsersPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <UrlFiltersSkeleton selects={SELECTS.length} />
-      <Loader />
     </div>
   )
 }
@@ -106,7 +96,7 @@ too, not under them
 export default function UsersPage({ searchParams }: PageProps<"/dashboard/users">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<UsersPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <AdminOnly>
           <UsersList searchParams={searchParams} />
         </AdminOnly>

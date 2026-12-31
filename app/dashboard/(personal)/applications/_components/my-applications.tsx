@@ -10,9 +10,11 @@ import {
 } from "@/components/shared/application-status-badge"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { ListEmptyState } from "@/components/shared/empty-state"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { Pagination } from "@/components/shared/pagination"
 import { PayApplicationButton } from "@/components/shared/pay-application-button"
 import { ActionLink, RowActions } from "@/components/shared/row-actions"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { StatusFilter } from "@/components/shared/status-filter"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -45,6 +47,16 @@ function ApplicationsFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-228">
       {children}
     </TableFrame>
+  )
+}
+
+export function MyApplicationsSkeleton() {
+  return (
+    <LoadingArea>
+      <ApplicationsFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </ApplicationsFrame>
+    </LoadingArea>
   )
 }
 

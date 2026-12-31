@@ -1,3 +1,4 @@
+import { LoadingArea } from "@/components/shared/loading-area"
 import { SkeletonButton } from "@/components/shared/skeleton-button"
 import { SkeletonText } from "@/components/shared/skeleton-text"
 
@@ -12,13 +13,13 @@ function FieldSkeleton({ label, tall = false }: { label: string; tall?: boolean 
 }
 
 /*
-A new posting's form while the zones load: title, description, role and zone, vacancies and fee,
-the deadline, and the two buttons. Editing shows the Loader instead: the description box grows
-with the posting's text, so that form's height isn't known
+The posting form while it loads: title, description, role and zone, vacancies and fee,
+the deadline, and the two buttons; `editing` adds the status. The description box may end up taller
+then, as it grows with the posting's text
 */
-export function PostingFormSkeleton() {
+export function PostingFormSkeleton({ editing = false }: { editing?: boolean }) {
   return (
-    <div className="bg-card flex flex-col gap-4 rounded-xl border p-4" aria-hidden="true">
+    <LoadingArea className="bg-card flex flex-col gap-4 rounded-xl border p-4">
       <div className="flex flex-col gap-5">
         <FieldSkeleton label="w-10" />
         <FieldSkeleton label="w-24" tall />
@@ -32,12 +33,13 @@ export function PostingFormSkeleton() {
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
           <FieldSkeleton label="w-28" />
+          {editing && <FieldSkeleton label="w-12" />}
         </div>
       </div>
       <div className="flex justify-center gap-3 pt-2">
         <SkeletonButton label="Cancel" />
-        <SkeletonButton label="Post job" />
+        <SkeletonButton label={editing ? "Save" : "Post job"} />
       </div>
-    </div>
+    </LoadingArea>
   )
 }

@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
-import { Loader } from "@/components/shared/loader"
+import { tokenRole } from "@/lib/auth-cookies"
 import { getCurrentUser } from "@/lib/auth-fetch"
 import { dashboardRoleOf } from "@/lib/dashboard"
 import { getDashboardView } from "@/lib/dashboard-view"
 
-import { RoleOverview } from "./_components/role-overviews"
+import { OverviewSkeleton, RoleOverview, RoleOverviewSkeleton } from "./_components/role-overviews"
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -27,8 +28,26 @@ async function RoleDashboard() {
   const role = dashboardRoleOf(me.data, view)
 
   return (
-    <Suspense fallback={<Loader />}>
+    <Suspense fallback={<RoleOverviewSkeleton user={me.data} role={role} />}>
       <RoleOverview user={me.data} role={role} />
+    </Suspense>
+  )
+}
+
+/*
+Shows the role's own cards while the user loads, by the role in the token's cookie, so they're there
+before the API answers. Only the skeleton goes by it; the overview reads the user
+*/
+async function OverviewShape() {
+  const [cookieStore, view] = await Promise.all([cookies(), getDashboardView()])
+  const token = cookieStore.get("accessToken")?.value
+  const employeeRole = token ? tokenRole(token) : undefined
+  const role =
+    employeeRole === "ADMIN" || view === "work" ? (employeeRole ?? "PERSONAL") : "PERSONAL"
+
+  return (
+    <Suspense fallback={<RoleOverviewSkeleton role={role} />}>
+      <RoleDashboard />
     </Suspense>
   )
 }
@@ -37,9 +56,8 @@ async function RoleDashboard() {
 export default function DashboardPage() {
   return (
     <section className="flex flex-col gap-6">
-      {/* Each role's overview differs; its own skeleton follows once the role is known */}
-      <Suspense fallback={<Loader />}>
-        <RoleDashboard />
+      <Suspense fallback={<OverviewSkeleton />}>
+        <OverviewShape />
       </Suspense>
     </section>
   )

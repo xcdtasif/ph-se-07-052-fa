@@ -10,8 +10,10 @@ import {
   jobStatusColors,
   jobStatusLabel,
 } from "@/components/shared/job-status-badge"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { Pagination } from "@/components/shared/pagination"
 import { ActionLink, RowActions } from "@/components/shared/row-actions"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { StatusFilter } from "@/components/shared/status-filter"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -48,6 +50,16 @@ function PostingsFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-308">
       {children}
     </TableFrame>
+  )
+}
+
+export function AdminPostingsSkeleton() {
+  return (
+    <LoadingArea>
+      <PostingsFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </PostingsFrame>
+    </LoadingArea>
   )
 }
 

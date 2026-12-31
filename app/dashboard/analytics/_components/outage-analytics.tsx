@@ -1,10 +1,13 @@
 import { Clock, UserCheck, Zap } from "lucide-react"
 import Link from "next/link"
+import type { ReactNode } from "react"
 
-import { StatCards, type Stat } from "@/app/dashboard/_components/stat-cards"
+import { skeletonValues, StatCards, type Stat } from "@/app/dashboard/_components/stat-cards"
 import { ApiError } from "@/components/shared/api-error"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { outageStatusLabel } from "@/components/shared/outage-status-badge"
 import { reportStatusLabel } from "@/components/shared/report-status-badge"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import {
   Table,
   TableBody,
@@ -24,7 +27,7 @@ import {
   type OutageAnalytics as Analytics,
 } from "@/lib/types"
 
-import { BarList, ChartCard, DailyChart } from "./charts"
+import { BarList, BarListSkeleton, ChartCard, DailyChart, DailyChartSkeleton } from "./charts"
 
 // "23 min", "2 h 53 min", "3 d 4 h"; N/A when no outage got that far
 const formatMinutes = (minutes: number | null) => {
@@ -65,14 +68,8 @@ const STATS: Stat<Key>[] = [
   },
 ]
 
-// Each zone side by side, for the whole company; a zone's name opens its own figures
-function ByZone({
-  zones,
-  filters,
-}: {
-  zones: NonNullable<Analytics["byZone"]>
-  filters: AnalyticsFilters
-}) {
+// The whole company's last card: a table with a row per zone
+function ByZoneFrame({ children }: { children: ReactNode }) {
   return (
     <ChartCard title="By zone" note="Each zone's outages on these days" className="lg:col-span-2">
       <div className="overflow-x-auto">
@@ -85,29 +82,39 @@ function ByZone({
               <TableHead className="text-right">Time to restore</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {zones.map((zone) => (
-              <TableRow key={zone.id}>
-                <TableCell className="font-medium">
-                  <Link
-                    href={analyticsHref({ ...filters, zoneId: zone.id })}
-                    className="hover:underline"
-                  >
-                    {zone.name}
-                  </Link>{" "}
-                  <span className="text-muted-foreground font-mono text-xs">{zone.code}</span>
-                </TableCell>
-                <TableCell className="text-right tabular-nums">{zone.outages}</TableCell>
-                <TableCell className="text-right tabular-nums">{zone.active}</TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {formatMinutes(zone.avgRestorationMinutes)}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
+          <TableBody>{children}</TableBody>
         </Table>
       </div>
     </ChartCard>
+  )
+}
+
+// Each zone side by side, for the whole company; a zone's name opens its own figures
+function ByZone({
+  zones,
+  filters,
+}: {
+  zones: NonNullable<Analytics["byZone"]>
+  filters: AnalyticsFilters
+}) {
+  return (
+    <ByZoneFrame>
+      {zones.map((zone) => (
+        <TableRow key={zone.id}>
+          <TableCell className="font-medium">
+            <Link href={analyticsHref({ ...filters, zoneId: zone.id })} className="hover:underline">
+              {zone.name}
+            </Link>{" "}
+            <span className="text-muted-foreground font-mono text-xs">{zone.code}</span>
+          </TableCell>
+          <TableCell className="text-right tabular-nums">{zone.outages}</TableCell>
+          <TableCell className="text-right tabular-nums">{zone.active}</TableCell>
+          <TableCell className="text-right tabular-nums">
+            {formatMinutes(zone.avgRestorationMinutes)}
+          </TableCell>
+        </TableRow>
+      ))}
+    </ByZoneFrame>
   )
 }
 
@@ -215,5 +222,51 @@ export async function OutageAnalytics({ filters }: { filters: AnalyticsFilters }
         {data.byZone && <ByZone zones={data.byZone} filters={filters} />}
       </div>
     </div>
+  )
+}
+
+/*
+The same cards with their figures and bars still loading; `byZone` adds the whole company's table
+*/
+export function OutageAnalyticsSkeleton({ byZone = false }: { byZone?: boolean }) {
+  return (
+    <LoadingArea className="flex flex-col gap-6">
+      <SkeletonText className="w-72 max-w-full" />
+      <StatCards stats={STATS} values={skeletonValues(STATS)} />
+      <ChartCard title="Outages per day" note="By the day each was confirmed">
+        <DailyChartSkeleton />
+      </ChartCard>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ChartCard title="By status" note="Where each outage stands now">
+          <BarListSkeleton rows={OUTAGE_STATUSES.length} />
+        </ChartCard>
+        <ChartCard title="By cause" note="Restored outages, as the technician found them">
+          <BarListSkeleton rows={OUTAGE_CAUSES.length} />
+        </ChartCard>
+        <ChartCard title="Outage reports" note="Made on these days, by where each stands now">
+          <BarListSkeleton rows={OUTAGE_REPORT_STATUSES.length} />
+        </ChartCard>
+        <ChartCard
+          title="Areas off longest"
+          note="Time without power; an outage still active counts until now"
+        >
+          {/* The backend gives at most 10, which the whole company fills and one zone may not */}
+          <BarListSkeleton rows={byZone ? 10 : 5} />
+        </ChartCard>
+        {byZone && (
+          <ByZoneFrame>
+            {[0, 1, 2].map((zone) => (
+              <TableRow key={zone}>
+                {["w-28", "ml-auto w-6", "ml-auto w-6", "ml-auto w-20"].map((width, column) => (
+                  <TableCell key={column}>
+                    <SkeletonText className={width} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </ByZoneFrame>
+        )}
+      </div>
+    </LoadingArea>
   )
 }

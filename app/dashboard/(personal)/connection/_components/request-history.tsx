@@ -3,8 +3,10 @@ import type { ReactNode } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
 import { ListEmptyState } from "@/components/shared/empty-state"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { Pagination } from "@/components/shared/pagination"
 import { RequestStatusBadge } from "@/components/shared/request-status-badge"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { Card } from "@/components/ui/card"
 import { authFetch } from "@/lib/auth-fetch"
 import { connectionHref } from "@/lib/dashboard"
@@ -25,6 +27,22 @@ function HistoryFrame({ children }: { children: ReactNode }) {
     <Card className="py-0">
       <ol className="divide-y">{children}</ol>
     </Card>
+  )
+}
+
+export function RequestHistorySkeleton() {
+  return (
+    <LoadingArea>
+      <Card className="gap-0 divide-y py-0">
+        {[0, 1, 2].map((row) => (
+          <div key={row} className="flex flex-col items-start gap-1 px-4 py-3">
+            <span className="skeleton h-5 w-20 rounded-full" />
+            <SkeletonText className="w-28 text-sm" />
+            <SkeletonText className="w-36 text-sm" />
+          </div>
+        ))}
+      </Card>
+    </LoadingArea>
   )
 }
 

@@ -20,6 +20,7 @@ import {
 import type { ReactNode } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
+import { LoadingArea } from "@/components/shared/loading-area"
 import type { ApiFailure } from "@/lib/api"
 import { authFetch } from "@/lib/auth-fetch"
 import {
@@ -41,8 +42,8 @@ import { formatBdt } from "@/lib/format"
 import { CONNECTION_HREF, SERVICE_REQUEST_LABELS } from "@/lib/service-requests"
 import type { AdminStats, Schedule, ServiceRequest, User } from "@/lib/types"
 
-import { count, NeedsYou, type Need } from "./needs-you"
-import { StatSections, type StatSection } from "./stat-cards"
+import { count, NeedsYou, NeedsYouSkeleton, type Need } from "./needs-you"
+import { skeletonValues, StatSections, type StatSection } from "./stat-cards"
 
 const GRID_HREF = "/dashboard/grid"
 
@@ -552,5 +553,29 @@ export async function RoleOverview({ user, role }: { user: User; role: Dashboard
       <NeedsYou needs={loaded.needs} />
       <StatSections sections={sectionsOf(user, role)} values={loaded.values} />
     </div>
+  )
+}
+
+// The role's own cards, their figures still loading; without the user yet, all the role can have
+export function RoleOverviewSkeleton({ user, role }: { user?: User; role: DashboardRole }) {
+  const sections = user ? sectionsOf(user, role) : SECTIONS[role]
+
+  return (
+    <LoadingArea className="flex flex-col gap-10">
+      <NeedsYouSkeleton />
+      <StatSections
+        sections={sections}
+        values={skeletonValues(sections.flatMap(({ stats }) => stats))}
+      />
+    </LoadingArea>
+  )
+}
+
+// Before the role is known; the height keeps the footer from showing and moving
+export function OverviewSkeleton() {
+  return (
+    <LoadingArea className="min-h-dvh">
+      <NeedsYouSkeleton />
+    </LoadingArea>
   )
 }

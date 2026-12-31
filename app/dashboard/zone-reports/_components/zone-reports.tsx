@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { ApiError } from "@/components/shared/api-error"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { ListEmptyState } from "@/components/shared/empty-state"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { Pagination } from "@/components/shared/pagination"
 import {
   ReportStatusBadge,
@@ -12,6 +13,7 @@ import {
   reportStatusLabel,
 } from "@/components/shared/report-status-badge"
 import { RowActions } from "@/components/shared/row-actions"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { StatusFilter } from "@/components/shared/status-filter"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -46,6 +48,16 @@ function ReportsFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-260">
       {children}
     </TableFrame>
+  )
+}
+
+export function ZoneReportsSkeleton() {
+  return (
+    <LoadingArea>
+      <ReportsFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </ReportsFrame>
+    </LoadingArea>
   )
 }
 

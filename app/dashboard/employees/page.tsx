@@ -4,14 +4,14 @@ import { z } from "zod"
 
 import { AdminOnly } from "@/components/shared/admin-only"
 import { ApiError } from "@/components/shared/api-error"
-import { Loader } from "@/components/shared/loader"
-import { UrlFilters, UrlFiltersSkeleton } from "@/components/shared/url-filters"
+import { UrlFilters } from "@/components/shared/url-filters"
 import { getZones } from "@/lib/grid"
 import { parsePage } from "@/lib/pagination"
 import { ROLE_LABELS } from "@/lib/roles"
 import { EMPLOYEE_ROLES } from "@/lib/types"
 
-import { AdminEmployees } from "./_components/admin-employees"
+import { AdminEmployees, AdminEmployeesSkeleton } from "./_components/admin-employees"
+import Loading from "./loading"
 
 export const metadata: Metadata = {
   title: "Employees",
@@ -67,20 +67,10 @@ async function EmployeesList({
       />
       {/* A page change jumps here, to the top of the table */}
       <div id="employees" className="jump-target-4">
-        <Suspense fallback={<Loader />}>
+        <Suspense fallback={<AdminEmployeesSkeleton />}>
           <AdminEmployees page={page} search={search} role={role} zoneId={zoneId} />
         </Suspense>
       </div>
-    </div>
-  )
-}
-
-// The first load: the filters' box too, so the table doesn't move down when it arrives
-function EmployeesPageSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-hidden="true">
-      <UrlFiltersSkeleton selects={2} />
-      <Loader />
     </div>
   )
 }
@@ -92,7 +82,7 @@ their technicians through the same endpoint, but not here
 export default function EmployeesPage({ searchParams }: PageProps<"/dashboard/employees">) {
   return (
     <section className="flex flex-col gap-6">
-      <Suspense fallback={<EmployeesPageSkeleton />}>
+      <Suspense fallback={<Loading />}>
         <AdminOnly>
           <EmployeesList searchParams={searchParams} />
         </AdminOnly>

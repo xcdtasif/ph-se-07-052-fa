@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { ApiError } from "@/components/shared/api-error"
 import { ClippedWords } from "@/components/shared/clipped-words"
 import { ListEmptyState } from "@/components/shared/empty-state"
+import { LoadingArea } from "@/components/shared/loading-area"
 import {
   OutageStatusBadge,
   outageStatusColors,
@@ -12,6 +13,7 @@ import {
 } from "@/components/shared/outage-status-badge"
 import { Pagination } from "@/components/shared/pagination"
 import { RowActions } from "@/components/shared/row-actions"
+import { SkeletonRows } from "@/components/shared/skeleton-rows"
 import { StatusFilter } from "@/components/shared/status-filter"
 import { TableFrame } from "@/components/shared/table-frame"
 import { TableCell, TableRow } from "@/components/ui/table"
@@ -45,6 +47,16 @@ function OutagesFrame({ children }: { children: ReactNode }) {
     <TableFrame columns={COLUMNS} tableClassName="min-w-228">
       {children}
     </TableFrame>
+  )
+}
+
+export function AssignedOutagesSkeleton() {
+  return (
+    <LoadingArea>
+      <OutagesFrame>
+        <SkeletonRows columns={COLUMNS} />
+      </OutagesFrame>
+    </LoadingArea>
   )
 }
 

@@ -2,9 +2,10 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { ApiError } from "@/components/shared/api-error"
-import { DetailList } from "@/components/shared/detail-list"
-import { Loader } from "@/components/shared/loader"
+import { DetailList, DetailListSkeleton } from "@/components/shared/detail-list"
+import { LoadingArea } from "@/components/shared/loading-area"
 import { RequestStatusBadge } from "@/components/shared/request-status-badge"
+import { SkeletonText } from "@/components/shared/skeleton-text"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { authFetch, getCurrentUser } from "@/lib/auth-fetch"
 import { formatBdt, formatDateTime } from "@/lib/format"
@@ -22,7 +23,7 @@ import {
   PayRequestButton,
   RequestDialog,
 } from "./_components/request-forms"
-import { RequestHistory } from "./_components/request-history"
+import { RequestHistory, RequestHistorySkeleton } from "./_components/request-history"
 
 export const metadata: Metadata = {
   title: "Connection",
@@ -142,6 +143,22 @@ async function ConnectionPanel() {
   )
 }
 
+// A connection's card, what most people here have
+function ConnectionSkeleton() {
+  return (
+    <LoadingArea>
+      <Card>
+        <CardHeader>
+          <SkeletonText className="w-32 text-base leading-snug" />
+        </CardHeader>
+        <CardContent>
+          <DetailListSkeleton count={5} />
+        </CardContent>
+      </Card>
+    </LoadingArea>
+  )
+}
+
 async function History({ searchParams }: Pick<PageProps<"/dashboard/connection">, "searchParams">) {
   const page = parsePage((await searchParams).page)
 
@@ -152,7 +169,7 @@ export default function ConnectionPage({ searchParams }: PageProps<"/dashboard/c
   return (
     // One column, like the account page
     <section className={cn(FORM_COLUMN, "flex flex-col gap-6")}>
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<ConnectionSkeleton />}>
         <ConnectionPanel />
       </Suspense>
 
@@ -162,7 +179,7 @@ export default function ConnectionPage({ searchParams }: PageProps<"/dashboard/c
         </h2>
         {/* A page change jumps here, to the top of the table */}
         <div id="requests" className="jump-target-4">
-          <Suspense fallback={<Loader />}>
+          <Suspense fallback={<RequestHistorySkeleton />}>
             <History searchParams={searchParams} />
           </Suspense>
         </div>
